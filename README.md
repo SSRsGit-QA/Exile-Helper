@@ -9,10 +9,56 @@
   - PoE 2: 1장 ~ 4장 (얼리 액세스 0.5 기준)
   - 체크한 내용은 브라우저에 자동으로 저장됩니다.
 
+- **시세 분석 (PoE 1)**: 지난 6개 시즌(Affliction ~ Mirage)의 poe.ninja 시세 기록을 비교해서,
+  "시즌 시작 후 같은 날 사서 1~7일 뒤에 팔았다면" 자주 올랐던 아이템을 날짜별로 상위 20개씩 보여 줍니다.
+  - 아이템 이름은 한글(영어)로, 색은 게임 공식 색(고유·화폐·젬·점술 카드 등)으로 보여 줍니다.
+  - 거래가 뜸했던 아이템은 체크 한 번으로 뺄 수 있습니다.
+  - 이번 시즌 시작일을 넣으면 오늘이 며칠째인지 자동으로 맞춰 줍니다.
+  - PoE 2는 지난 시즌 기록이 공개돼 있지 않아 "준비 중"입니다.
+
+## 시세 분석 다시 만들기
+
+1. https://poe.ninja/poe1/data 에서 시즌 zip을 받아 `raw/<시즌 이름>/` 폴더에 `<시즌>.currency.csv`, `<시즌>.items.csv`를 풀어 둡니다. (`raw` 폴더는 용량이 커서 저장소에 올리지 않습니다.)
+   한글 이름용으로 poedb.tw 검색 목록(`autocomplete_us.json`, `autocomplete_kr.json`)을 `raw/poedb/`에 둡니다. 주소는 poedb 페이지의 `poedb_header.*.js` 안에 적혀 있습니다.
+2. 새 시즌을 넣으려면 `scripts/analyze-market.mjs` 맨 위 `LEAGUES` 목록에 이름을 추가합니다.
+3. 아래 명령을 실행하면 `data/market-poe1.js`가 새로 만들어집니다. (몇 분 걸립니다)
+
+```
+node --max-old-space-size=8192 scripts/analyze-market.mjs
+```
+
+## 현재 교환비 자동 갱신
+
+시세 분석 화면 오른쪽 위의 "신성한 오브 1개 = 몇 카오스" 표시는 **하루에 한 번** 새로 받습니다.
+
+- 내 컴퓨터: `node serve.mjs`로 사이트를 켜 두면, 화면을 열 때 받은 지 하루가 지났으면 poe.ninja에서 새로 받습니다.
+- GitHub에 올린 뒤: `.github/workflows/update-live.yml`이 매일 한국 시간 오전 9시에 새로 받아 저장합니다.
+- 인터넷이 끊겨 있거나 poe.ninja가 응답하지 않으면 마지막으로 받은 값을 그대로 보여 줍니다.
+- 지금 바로 받으려면: `node scripts/fetch-live.mjs`
+
+## 공개하기
+
+공개할 곳을 정하면 아래 중 하나만 하면 됩니다. 공개용 파일은 `node scripts/build-site.mjs`가 `dist` 폴더에 모아 줍니다. 분석 프로그램, 원본 시세 기록, 설정 파일은 들어가지 않습니다.
+
+**GitHub Pages (무료, 추천)**
+1. 이 저장소를 GitHub에 올립니다.
+2. 저장소 → Settings → Pages → Source를 **GitHub Actions**로 바꿉니다.
+3. 끝. 코드를 올릴 때와 매일 교환비가 갱신될 때 `.github/workflows/deploy-pages.yml`이 자동으로 다시 공개합니다.
+
+**Cloudflare Pages / Netlify (무료)**
+1. 이 저장소를 GitHub에 올리고, 그 서비스에서 저장소를 연결합니다.
+2. 빌드 명령: `node scripts/build-site.mjs`, 출력 폴더: `dist`
+3. `deploy-pages.yml`은 지워도 됩니다. 교환비 갱신(`update-live.yml`)은 그대로 두면 매일 저장할 때마다 그 서비스가 다시 공개합니다.
+
+**공개 전 확인**
+- 저장소를 올리는 GitHub 계정에 2단계 인증을 켜 둡니다.
+- poe.ninja가 GitHub 서버의 요청을 막으면 교환비 갱신이 실패할 수 있습니다. 그래도 사이트는 마지막 값으로 정상 동작합니다.
+
 ## 앞으로 만들 것
 
-- 지난 시즌 시세 분석 (poe.ninja 공개 데이터)
-- 이번 시즌 "오늘 사서 내일 팔 후보" 목록
+- 이번 시즌 시세를 매일 모아서 "오늘의 후보"와 실제 시세 함께 보여 주기
+- PoE 2 시세 기록 모으기 시작
+- PoE 2 정식 출시(2026-12-11)에 맞춰 5·6장 액트 가이드 추가
 
 ## 내 컴퓨터에서 보기
 
@@ -28,6 +74,6 @@ node serve.mjs
 
 ## 출처
 
-지역·퀘스트 이름과 보상 수치는 poedb.tw · poe2db.tw 한국어 데이터를 참고했습니다 (CC BY-NC-SA 3.0).
+시세 기록은 poe.ninja 공개 데이터를 분석했습니다 (CC BY-SA). 지역·퀘스트 이름과 보상 수치는 poedb.tw · poe2db.tw 한국어 데이터를 참고했습니다 (CC BY-NC-SA 3.0).
 
 This product isn't affiliated with or endorsed by Grinding Gear Games in any way.
