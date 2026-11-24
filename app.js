@@ -1,4 +1,4 @@
-// 엑자일 길잡이 — 액트 가이드 화면을 그리는 코드
+// 유배자 길잡이 — 화면을 그리는 코드
 (function () {
   const GAMES = { poe1: window.GUIDE_POE1, poe2: window.GUIDE_POE2 };
   const KEY = "poe-guide:v1";
@@ -16,9 +16,14 @@
   state.game = GAMES[state.game] ? state.game : "poe1";
   state.games = state.games || {};
   state.onlyRewards = !!state.onlyRewards;
+  state.view = state.view === "market" ? "market" : "guide";
 
   const g = () => GAMES[state.game];
-  const gs = () => (state.games[state.game] = state.games[state.game] || { act: g().acts[0].id, done: {} });
+  const gs = () => {
+    const x = (state.games[state.game] = state.games[state.game] || { act: g().acts[0].id, done: {} });
+    if (!g().acts.some((a) => a.id === x.act)) x.act = g().acts[0].id; // 없어진 장(예: 막간)이 저장돼 있으면 1장으로
+    return x;
+  };
   const stepId = (act, i) => act.id + ":" + i;
   const isDone = (act, i) => !!gs().done[stepId(act, i)];
 
@@ -36,12 +41,22 @@
   }
 
   function renderSwitch() {
-    document.querySelectorAll(".game-switch button").forEach((b) => {
+    document.querySelectorAll("#game-switch button").forEach((b) => {
       b.setAttribute("aria-selected", String(b.dataset.game === state.game));
     });
+    document.querySelectorAll("#view-switch button").forEach((b) => {
+      b.setAttribute("aria-selected", String(b.dataset.view === state.view));
+    });
+    $("view-guide").hidden = state.view !== "guide";
+    $("view-market").hidden = state.view !== "market";
+    const menu = state.view === "guide" ? "액트 가이드" : "시세 분석";
     $("game-title").textContent = g().name + " 액트 가이드";
     $("game-note").textContent = g().note;
-    document.title = `엑자일 길잡이 · ${g().short} 액트 가이드`;
+    $("market-title").textContent = g().name + " 시세 분석";
+    $("market-note").textContent = state.game === "poe1"
+      ? "PoE 1은 poe.ninja가 공개한 지난 시즌 시세 기록(2016년~)으로 바로 분석을 시작할 수 있어요."
+      : "PoE 2는 지난 시즌 기록이 공개돼 있지 않아서, 지금부터 매일 시세를 모아 쌓은 뒤 분석해요.";
+    document.title = `유배자 길잡이 · ${g().short} ${menu}`;
   }
 
   function actProgress(act) {
@@ -62,8 +77,12 @@
       b.addEventListener("click", () => { gs().act = act.id; save(); render(); });
       nav.append(b);
     });
+    // 선택된 장 버튼이 보이도록 탭 줄만 가로로 움직여요 (페이지는 움직이지 않음)
     const active = nav.querySelector(".active");
-    if (active) active.scrollIntoView({ block: "nearest", inline: "nearest" });
+    if (active) {
+      const left = active.offsetLeft - nav.offsetLeft;
+      if (left < nav.scrollLeft || left + active.offsetWidth > nav.scrollLeft + nav.clientWidth) nav.scrollLeft = left - 8;
+    }
   }
 
   function currentAct() {
@@ -146,7 +165,7 @@
     box("", "재설계 포인트", sum.respec);
     box("", "전직 시험", sum.trial);
     const all = g().acts.reduce((n, a) => n + a.steps.length, 0);
-    const doneAll = Object.keys(gs().done).length;
+    const doneAll = g().acts.reduce((n, a) => n + actProgress(a).done, 0);
     box("", "완료한 단계", [doneAll, all]);
 
     const ul = $("gain-list");
@@ -170,20 +189,32 @@
   }
 
   // 버튼 연결
-  document.querySelectorAll(".game-switch button").forEach((b) => {
+  document.querySelectorAll("#game-switch button").forEach((b) => {
     b.addEventListener("click", () => { state.game = b.dataset.game; save(); render(); window.scrollTo({ top: 0 }); });
   });
+  document.querySelectorAll("#view-switch button").forEach((b) => {
+    b.addEventListener("click", () => { state.view = b.dataset.view; save(); render(); window.scrollTo({ top: 0 }); });
+  });
+
+  // 초기화 버튼: 실수 방지를 위해 한 번 누르면 "한 번 더 누르면 초기화"로 바뀌고, 3초 안에 다시 누르면 실행해요.
+  function armedButton(btn, run) {
+    const label = btn.textContent;
+    let timer = null;
+    const disarm = () => { clearTimeout(timer); timer = null; btn.textContent = label; btn.classList.remove("armed"); };
+    btn.addEventListener("click", () => {
+      if (timer) { disarm(); run(); return; }
+      btn.textContent = "한 번 더 누르면 초기화";
+      btn.classList.add("armed");
+      timer = setTimeout(disarm, 3000);
+    });
+  }
   $("only-rewards").addEventListener("change", (e) => { state.onlyRewards = e.target.checked; save(); render(); });
-  $("reset-act").addEventListener("click", () => {
+  armedButton($("reset-act"), () => {
     const act = currentAct();
-    if (!confirm(`${act.name} 체크를 모두 지울까요?`)) return;
     act.steps.forEach((_, i) => delete gs().done[stepId(act, i)]);
     save(); render();
   });
-  $("reset-all").addEventListener("click", () => {
-    if (!confirm(`${g().short}의 모든 체크를 지울까요?`)) return;
-    gs().done = {}; save(); render();
-  });
+  armedButton($("reset-all"), () => { gs().done = {}; save(); render(); });
   const move = (d) => {
     const acts = g().acts;
     const i = acts.indexOf(currentAct()) + d;

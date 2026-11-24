@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>엑자일 길잡이 · 액트 가이드</title>
-  <meta name="description" content="패스 오브 엑자일 1·2 액트 진행 체크리스트와 영구 보상 트래커">
+  <title>유배자 길잡이</title>
+  <meta name="description" content="패스 오브 엑자일 1·2 액트 진행 체크리스트와 영구 보상 트래커, 시세 분석">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
@@ -15,55 +15,80 @@
     <div class="wrap top-inner">
       <div class="brand">
         <span class="brand-mark" aria-hidden="true">◆</span>
-        <span class="brand-name">엑자일 길잡이</span>
-        <span class="brand-sub">액트 가이드</span>
+        <span class="brand-name">유배자 길잡이</span>
       </div>
-      <div class="game-switch" role="tablist" aria-label="게임 선택">
-        <button type="button" role="tab" data-game="poe1">PoE 1</button>
-        <button type="button" role="tab" data-game="poe2">PoE 2</button>
+      <div class="switches">
+        <div class="seg" id="view-switch" role="tablist" aria-label="메뉴 선택">
+          <button type="button" role="tab" data-view="guide">액트 가이드</button>
+          <button type="button" role="tab" data-view="market">시세 분석</button>
+        </div>
+        <div class="seg" id="game-switch" role="tablist" aria-label="게임 선택">
+          <button type="button" role="tab" data-game="poe1">PoE 1</button>
+          <button type="button" role="tab" data-game="poe2">PoE 2</button>
+        </div>
       </div>
     </div>
   </header>
 
   <main class="wrap">
-    <section class="intro">
-      <h1 id="game-title"></h1>
-      <p id="game-note"></p>
-      <div class="overall">
-        <div class="overall-label"><span>전체 진행률</span><strong id="overall-text"></strong></div>
-        <div class="bar"><div class="bar-fill" id="overall-bar"></div></div>
-      </div>
-    </section>
-
-    <nav class="acts" id="act-tabs" aria-label="액트 선택"></nav>
-
-    <div class="layout">
-      <section class="steps-panel">
-        <div class="act-head">
-          <div>
-            <h2 id="act-title"></h2>
-            <p class="town" id="act-town"></p>
-          </div>
-          <div class="act-tools">
-            <label class="toggle"><input type="checkbox" id="only-rewards"> 보상 있는 단계만</label>
-            <button type="button" class="ghost" id="reset-act">이 장 초기화</button>
-          </div>
-        </div>
-        <ol class="steps" id="steps"></ol>
-        <div class="act-nav">
-          <button type="button" class="ghost" id="prev-act">← 이전 장</button>
-          <button type="button" class="ghost" id="next-act">다음 장 →</button>
+    <!-- 액트 가이드 -->
+    <div id="view-guide">
+      <section class="intro">
+        <h1 id="game-title"></h1>
+        <p id="game-note"></p>
+        <div class="overall">
+          <div class="overall-label"><span>전체 진행률</span><strong id="overall-text"></strong></div>
+          <div class="bar"><div class="bar-fill" id="overall-bar"></div></div>
         </div>
       </section>
 
-      <aside class="tracker" aria-label="영구 보상 트래커">
-        <h2>영구 보상 트래커</h2>
-        <div class="stat-grid" id="stat-grid"></div>
-        <h3>받은 능력치 · 저항</h3>
-        <ul class="gain-list" id="gain-list"></ul>
-        <button type="button" class="ghost danger" id="reset-all">이 게임 전체 초기화</button>
-        <p class="hint">체크한 내용은 이 브라우저에 자동으로 저장돼요.</p>
-      </aside>
+      <nav class="acts" id="act-tabs" aria-label="액트 선택"></nav>
+
+      <div class="layout">
+        <section class="steps-panel">
+          <div class="act-head">
+            <div>
+              <h2 id="act-title"></h2>
+              <p class="town" id="act-town"></p>
+            </div>
+            <div class="act-tools">
+              <label class="toggle"><input type="checkbox" id="only-rewards"> 보상 있는 단계만</label>
+              <button type="button" class="ghost danger" id="reset-act">이 장 초기화</button>
+            </div>
+          </div>
+          <ol class="steps" id="steps"></ol>
+          <div class="act-nav">
+            <button type="button" class="ghost" id="prev-act">← 이전 장</button>
+            <button type="button" class="ghost" id="next-act">다음 장 →</button>
+          </div>
+        </section>
+
+        <aside class="tracker" aria-label="영구 보상 트래커">
+          <h2>영구 보상 트래커</h2>
+          <div class="stat-grid" id="stat-grid"></div>
+          <h3>받은 능력치 · 저항</h3>
+          <ul class="gain-list" id="gain-list"></ul>
+          <button type="button" class="ghost danger" id="reset-all">전체 장 초기화</button>
+          <p class="hint">체크한 내용은 이 브라우저에 자동으로 저장돼요.</p>
+        </aside>
+      </div>
+    </div>
+
+    <!-- 시세 분석 (준비 중) -->
+    <div id="view-market" hidden>
+      <section class="intro">
+        <h1 id="market-title">시세 분석</h1>
+        <p>지난 시즌들의 시세 흐름을 비교해서, 이번 시즌에 "오늘 사서 내일 팔면 이득일 가능성이 높은 아이템"을 골라 보여 줄 예정이에요.</p>
+      </section>
+      <div class="soon">
+        <span class="soon-tag">준비 중</span>
+        <ul>
+          <li><strong>지난 시즌 분석</strong> — 시즌 시작 후 며칠째에 어떤 아이템이 다음 날 올랐는지, 여러 시즌을 비교해요.</li>
+          <li><strong>오늘의 후보</strong> — 이번 시즌 시세를 매일 모아서 과거 패턴과 맞는 아이템을 추려요.</li>
+          <li><strong>적중률 표시</strong> — 과거에 얼마나 자주 맞았는지 같이 보여 줘요. 예측은 보장이 아니에요.</li>
+        </ul>
+        <p class="hint" id="market-note"></p>
+      </div>
     </div>
   </main>
 

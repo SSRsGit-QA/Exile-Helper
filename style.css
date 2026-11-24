@@ -36,10 +36,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .brand { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
 .brand-mark { color: var(--gold); font-size: 14px; }
 .brand-name { font-family: "Gowun Batang", serif; font-size: 20px; color: var(--gold-2); white-space: nowrap; }
-.brand-sub { color: var(--muted); font-size: 13px; white-space: nowrap; }
-.game-switch { display: flex; background: var(--bg-2); border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
-.game-switch button { border: 0; background: none; padding: 6px 14px; border-radius: 999px; color: var(--muted); font-weight: 700; font-size: 14px; }
-.game-switch button[aria-selected="true"] { background: var(--gold); color: #1a1408; }
+.switches { display: flex; gap: 8px; align-items: center; }
+.seg { display: flex; background: var(--bg-2); border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+.seg button { border: 0; background: none; padding: 6px 14px; border-radius: 999px; color: var(--muted); font-weight: 700; font-size: 14px; white-space: nowrap; }
+.seg button:hover { color: var(--text); }
+.seg button[aria-selected="true"] { background: var(--gold); color: #1a1408; }
 
 /* 소개 */
 .intro { padding: 28px 0 8px; }
@@ -72,6 +73,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .ghost:hover { color: var(--text); border-color: #5a4d39; }
 .ghost:disabled { opacity: .35; cursor: default; }
 .ghost.danger:hover { color: var(--red); border-color: var(--red); }
+.ghost.armed, .ghost.armed:hover { color: #fff; background: #8a2f24; border-color: var(--red); }
 
 /* 단계 */
 .steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
@@ -119,6 +121,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .gain-list .where { color: var(--muted); font-size: 12px; margin-left: auto; white-space: nowrap; padding-left: 6px; }
 .hint { font-size: 12px; color: var(--muted); margin: 10px 0 0; }
 
+/* 시세 분석 (준비 중) */
+.soon { background: var(--card); border: 1px dashed var(--line); border-radius: var(--radius); padding: 18px 20px; margin: 8px 0 40px; max-width: 760px; }
+.soon-tag { display: inline-block; font-size: 12px; font-weight: 700; color: #1a1408; background: var(--gold); border-radius: 99px; padding: 2px 10px; }
+.soon ul { margin: 12px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; }
+.soon strong { color: var(--gold-2); }
+
 .foot { border-top: 1px solid var(--line); padding-top: 16px; padding-bottom: 28px; color: var(--muted); font-size: 12px; }
 .foot p { margin: 4px 0; }
 
@@ -127,8 +135,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .tracker { position: static; }
   .gain-list { max-height: 160px; }
 }
+@media (max-width: 640px) {
+  .top-inner { flex-wrap: wrap; height: auto; padding-top: 10px; padding-bottom: 10px; row-gap: 8px; }
+  .switches { width: 100%; justify-content: space-between; }
+  .tracker { top: 0; }
+}
 @media (max-width: 480px) {
-  .brand-sub { display: none; }
+  .seg button { padding: 6px 11px; font-size: 13px; }
   .intro h1 { font-size: 23px; }
   .step { grid-template-columns: 26px minmax(0, 1fr); gap: 10px; padding: 11px 12px; }
 }
