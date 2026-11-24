@@ -25,6 +25,20 @@
   - 옵션마다 "다른 옵션에는 없는 가장 짧은 글자 조각"을 미리 찾아 둬서 검색어가 짧아요. 게임 검색창 글자 수 제한은 PoE1 50자, PoE2 250자입니다.
   - 지도·경로석의 한글 속성 이름(아이템 수량 등)과 PoE1 소켓 연결은 한글 게임에서 아직 확인하지 못해 "한글 확인 필요"로 표시해 두었습니다.
 
+## 지역 레이아웃 그림 (PoE1)
+
+액트 가이드의 단계 오른쪽에 지역 레이아웃 그림이 나옵니다. 마우스를 올리면 그 지역에서 나올 수 있는 모양들이 크게 보입니다.
+
+```
+node scripts/build-layouts.mjs
+```
+
+- 그림: Engineering Eternity(Treb)가 만든 지역 레이아웃 그림 (`JusKillmeQik/PoE-Leveling-Guide` 저장소에 있는 것)을 `assets/layouts/poe1/`에 받습니다.
+- **그림은 그 사람의 작업물이라, 사이트를 공개하기 전에 허락을 받아야 합니다.**
+- 지역 이름 영어↔한글 짝짓기에는 RePoE의 `world_areas.min.json`, `Korean/world_areas.min.json`을 `raw/repoe/world_areas_en.json`, `world_areas_ko.json`으로 저장해 씁니다.
+
+PoE2는 지도 그림 대신, 단계 오른쪽의 **지도 보기 ↗** 버튼을 누르면 POE2WAY(poe2way.com)의 그 지역 지도 페이지가 새 탭으로 열립니다. POE2WAY 지도는 그 사이트가 직접 그린 작업물이라 가져오지 않고 링크만 겁니다. (지역 이름→지역 코드 목록: `data/maplinks-poe2.js`)
+
 ## 정규식 데이터 다시 만들기
 
 ```
@@ -88,6 +102,25 @@ node scripts/analyze-market-poe2.mjs
 - 이번 시즌 시세를 매일 모아서 "오늘의 후보"와 실제 시세 함께 보여 주기
 - PoE 2 시세 기록 모으기 시작
 - PoE 2 정식 출시(2026-12-11)에 맞춰 5·6장 액트 가이드 추가
+
+## 액트 가이드 오버레이 (데스크톱 앱, 시험판)
+
+게임 위에 반투명하게 떠 있는 작은 창으로 액트 가이드를 보여 줍니다. `overlay` 폴더에 있습니다.
+
+```
+cd overlay
+npm.cmd install
+npm.cmd start
+```
+
+- `node serve.mjs`로 사이트를 켜서 볼 때는 액트 가이드 제목 오른쪽의 **오버레이 띄우기** 버튼으로도 켤 수 있습니다. (인터넷에 공개된 사이트에서는 이 버튼이 나오지 않습니다. 다른 사람에게 나눠 줄 때는 설치 파일 방식으로 바꿔야 합니다.)
+- 지금 단계와 다음 단계 2개, 지금 지역의 레이아웃 그림을 보여 줍니다.
+- 게임 기록 파일(카카오판 `KakaoClient.txt`, 스팀·공식판 `Client.txt`)을 지켜보다가 지역에 들어가면 그 단계로 자동으로 넘어갑니다. (지금은 PoE1만, 앞으로만 넘어감)
+- 단축키: `Alt+Shift+L` 잠금(마우스가 창을 통과) / `Alt+Shift+←·→` 이전·다음 단계 / `Alt+Shift+O` 숨기기·보이기
+- 게임은 "창 모드" 또는 "테두리 없는 창 모드"여야 위에 보입니다.
+- 설정과 진행 위치는 `%APPDATA%\exile-guide-overlay\config.json`에 저장됩니다.
+- 지역 코드 짝 데이터: `node scripts/build-areas.mjs` (RePoE world_areas 사용)
+- PowerShell에서 `npm`이 막히면 `npm.cmd`를 쓰면 됩니다.
 
 ## 내 컴퓨터에서 보기
 

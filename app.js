@@ -86,6 +86,80 @@
     return g().acts.find((a) => a.id === gs().act) || g().acts[0];
   }
 
+  // ───────── 지역 레이아웃 그림 (PoE1) ─────────
+  // 단계의 지역마다 작은 그림을 하나씩 보여 주고, 마우스를 올리면 그 지역의 모양들을 크게 보여 줘요.
+  function stepMaps(act, s) {
+    const parts = s.zone.split(/→|·/).map((z) => z.trim()).filter(Boolean);
+    const zones = parts.map((z, i) => (/^\d+층$/.test(z) && i > 0 ? parts[i - 1].replace(/\s*\d+층$/, "") + " " + z : z));
+    if (state.game === "poe2") return poe2MapLinks(zones);
+    const L = state.game === "poe1" ? window.LAYOUTS_POE1?.[act.id] : null;
+    if (!L) return null;
+    const found = zones.filter((z) => L[z]);
+    if (!found.length) return null;
+    const box = el("div", "step-maps");
+    found.forEach((z) => {
+      const info = L[z];
+      const fig = el("figure", "map-thumb");
+      const img = el("img");
+      img.src = "assets/layouts/poe1/" + info.imgs[0];
+      img.alt = `${z} 레이아웃`;
+      img.loading = "lazy";
+      fig.append(img, el("figcaption", null, z));
+      fig.addEventListener("click", (e) => e.stopPropagation()); // 그림을 눌러도 단계 체크가 바뀌지 않게
+      fig.addEventListener("mouseenter", () => showMapPop(fig, z, info));
+      fig.addEventListener("mouseleave", hideMapPop);
+      box.append(fig);
+    });
+    return box;
+  }
+
+  // PoE2: 지도 그림은 poe2way.com 이 직접 그린 작업물이라 가져오지 않고, 그 지역 지도 페이지로 가는 버튼만 만들어요
+  function poe2MapLinks(zones) {
+    const M = window.MAPLINKS_POE2;
+    const found = M ? zones.filter((z) => M.areas[z]) : [];
+    if (!found.length) return null;
+    const box = el("div", "step-maps");
+    found.forEach((z) => {
+      const a = el("a", "map-link");
+      a.href = `${M.base}${M.areas[z]}?lang=ko`;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.title = `${z} 지도를 poe2way.com 에서 보기 (새 탭)`;
+      a.append(el("span", "map-link-ico", "🗺"), el("span", "map-link-t", "지도 보기 ↗"), el("span", "map-link-z", z));
+      a.addEventListener("click", (e) => e.stopPropagation()); // 눌러도 단계 체크가 바뀌지 않게
+      box.append(a);
+    });
+    return box;
+  }
+
+  let mapPop = null;
+  function showMapPop(anchor, zoneKo, info) {
+    if (!mapPop) { mapPop = el("div", "map-pop"); mapPop.setAttribute("aria-hidden", "true"); document.body.append(mapPop); }
+    const grid = el("div", "map-pop-grid" + (info.imgs.length > 1 ? " multi" : ""));
+    info.imgs.forEach((f, i) => {
+      const cell = el("div", "map-pop-cell");
+      const img = el("img"); img.src = "assets/layouts/poe1/" + f; img.alt = "";
+      cell.append(img);
+      if (info.imgs.length > 1) cell.append(el("span", "map-pop-n", `모양 ${i + 1}`));
+      grid.append(cell);
+    });
+    const cap = el("div", "map-pop-cap");
+    cap.append(el("strong", null, zoneKo), el("span", null, ` ${info.en}` + (info.imgs.length > 1 ? ` · 나올 수 있는 모양 ${info.imgs.length}가지` : "")));
+    mapPop.replaceChildren(grid, cap);
+    mapPop.hidden = false;
+    // 그림 옆(공간이 모자라면 아래·위)에 붙여요
+    const r = anchor.getBoundingClientRect();
+    const w = mapPop.offsetWidth, h = mapPop.offsetHeight;
+    let left = r.left - w - 12;
+    if (left < 8) left = Math.min(window.innerWidth - w - 8, r.left);
+    let top = Math.min(window.innerHeight - h - 8, Math.max(8, r.top + r.height / 2 - h / 2));
+    if (left === r.left) top = r.bottom + h + 8 < window.innerHeight ? r.bottom + 8 : Math.max(8, r.top - h - 8);
+    mapPop.style.left = left + "px";
+    mapPop.style.top = top + "px";
+  }
+  function hideMapPop() { if (mapPop) mapPop.hidden = true; }
+  window.addEventListener("scroll", hideMapPop, { passive: true });
+
   function renderSteps() {
     const act = currentAct();
     $("act-title").textContent = act.name;
@@ -119,6 +193,8 @@
         body.append(box);
       }
       li.append(check, body);
+      const maps = stepMaps(act, s);
+      if (maps) { li.append(maps); li.classList.add("has-maps"); }
       const toggle = () => {
         const id = stepId(act, i);
         if (gs().done[id]) delete gs().done[id]; else gs().done[id] = true;
@@ -416,6 +492,29 @@
     root.setProperty("--panel-h", (gp && gp.offsetParent ? gp.offsetHeight : 0) + "px");
   }
   window.addEventListener("resize", measure);
+
+  // ───────── 오버레이 띄우기 버튼 (내 컴퓨터 서버로 볼 때만) ─────────
+  // 웹페이지는 컴퓨터의 프로그램을 직접 켤 수 없어서, 내 컴퓨터 서버(serve.mjs)에게 부탁해요.
+  // 인터넷에 공개된 사이트에서는 이 주소가 없어서 버튼이 나타나지 않아요.
+  (async () => {
+    const btn = $("ov-launch");
+    try {
+      const r = await fetch("api/overlay", { cache: "no-store" });
+      if (!r.ok || !(await r.json()).available) return;
+    } catch { return; }
+    btn.hidden = false;
+    const label = btn.innerHTML;
+    btn.addEventListener("click", async () => {
+      btn.disabled = true;
+      let msg = "띄웠어요 ✓";
+      try {
+        const r = await fetch("api/overlay", { method: "POST", headers: { "X-Exile-Guide": "1" } });
+        if (!r.ok) msg = (await r.json().catch(() => ({}))).message || "띄우지 못했어요";
+      } catch { msg = "띄우지 못했어요"; }
+      btn.textContent = msg;
+      setTimeout(() => { btn.innerHTML = label; btn.disabled = false; }, 2500);
+    });
+  })();
 
   // 버튼 연결
   document.querySelectorAll("#game-switch button").forEach((b) => {

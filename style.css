@@ -48,6 +48,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* 소개 */
 .intro { padding: 28px 0 8px; }
 .intro h1 { font-family: "Gowun Batang", serif; font-size: 28px; margin: 0 0 6px; color: var(--gold-2); }
+.title-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 6px; }
+.title-row h1 { margin: 0; }
+.ov-launch { color: #1a1408; background: var(--gold); border-color: var(--gold); font-weight: 700; padding: 7px 14px; }
+.ov-launch:hover { color: #1a1408; background: var(--gold-2); border-color: var(--gold-2); }
+.ov-launch:disabled { opacity: .7; cursor: default; }
+.ov-launch-ico { margin-right: 4px; }
 .intro p { margin: 0 0 16px; color: var(--muted); max-width: 760px; }
 .overall-label { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
 .overall-label strong { color: var(--text); }
@@ -87,6 +93,37 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .step { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; cursor: pointer; transition: background .15s, border-color .15s, opacity .15s; }
 .step:hover { border-color: #5a4d39; }
+/* 지역 레이아웃 그림: 단계 오른쪽에 지역마다 하나씩 */
+.step.has-maps { grid-template-columns: 30px minmax(0, 1fr) auto; }
+.step-maps { display: flex; gap: 8px; align-items: flex-start; justify-content: flex-end; flex-wrap: wrap; max-width: 280px; }
+.map-thumb { margin: 0; width: 130px; cursor: zoom-in; }
+.map-thumb img { display: block; width: 130px; height: 70px; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); background: #000; }
+.map-thumb:hover img { border-color: var(--gold); }
+.map-thumb figcaption { font-size: 11.5px; color: var(--muted); text-align: center; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.step.done .map-thumb { opacity: .7; }
+/* PoE2: poe2way 지도 페이지로 가는 버튼 (그림 자리와 같은 크기) */
+.map-link { width: 130px; height: 70px; display: grid; place-items: center; align-content: center; gap: 1px; text-decoration: none; border: 1px dashed #6b5530; border-radius: 6px; background: var(--bg-2); color: var(--gold-2); }
+.map-link:hover { border-style: solid; border-color: var(--gold); background: #2b2316; }
+.map-link-ico { font-size: 16px; line-height: 1; }
+.map-link-t { font-size: 12px; font-weight: 700; }
+.map-link-z { font-size: 11px; color: var(--muted); max-width: 120px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.step.done .map-link { opacity: .7; }
+@media (max-width: 640px) { .map-link { width: 110px; height: 60px; } }
+.map-pop { position: fixed; z-index: 50; pointer-events: none; background: #0b0a08; border: 1px solid var(--gold); border-radius: 10px; padding: 8px; box-shadow: 0 16px 40px rgba(0, 0, 0, .85); max-width: min(760px, calc(100vw - 16px)); }
+.map-pop-grid { display: grid; gap: 6px; }
+.map-pop-grid.multi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.map-pop-cell { position: relative; }
+.map-pop-cell img { display: block; width: 100%; max-width: 482px; border-radius: 6px; }
+.map-pop-grid.multi .map-pop-cell img { max-width: 360px; }
+.map-pop-n { position: absolute; left: 6px; top: 4px; font-size: 11px; color: var(--gold-2); background: rgba(0, 0, 0, .65); border-radius: 4px; padding: 0 5px; }
+.map-pop-cap { margin-top: 6px; font-size: 12px; color: var(--muted); text-align: center; }
+.map-pop-cap strong { color: var(--gold-2); font-size: 13px; }
+@media (max-width: 640px) {
+  .step.has-maps { grid-template-columns: 26px minmax(0, 1fr); }
+  .step-maps { grid-column: 2; justify-content: flex-start; max-width: none; }
+  .map-thumb, .map-thumb img { width: 110px; }
+  .map-thumb img { height: 60px; }
+}
 .step.has-reward { border-left: 3px solid var(--gold); }
 .step.done { opacity: .5; background: var(--bg-2); }
 .step.done .zone { text-decoration: line-through; text-decoration-color: var(--muted); }

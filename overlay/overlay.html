@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <!-- 이 창은 앱 안의 파일만 불러와요 -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>유배자 길잡이 오버레이</title>
+  <link rel="stylesheet" href="overlay.css">
+</head>
+<body>
+  <div class="ov" id="ov">
+    <header class="ov-head">
+      <div class="ov-title"><span class="ov-mark">◆</span> <span id="ov-act"></span></div>
+      <div class="ov-btns">
+        <div class="ov-seg" id="ov-game">
+          <button type="button" data-game="poe1">PoE1</button>
+          <button type="button" data-game="poe2">PoE2</button>
+        </div>
+        <button type="button" class="ov-btn" id="ov-lock" title="잠그면 마우스가 창을 통과해요 (Alt+Shift+L)">잠금</button>
+        <button type="button" class="ov-btn" id="ov-hide" title="숨기기 (Alt+Shift+O로 다시 보기)">–</button>
+        <button type="button" class="ov-btn" id="ov-quit" title="끄기">×</button>
+      </div>
+    </header>
+
+    <div class="ov-zone" id="ov-zone"></div>
+    <ol class="ov-steps" id="ov-steps"></ol>
+    <div class="ov-maps" id="ov-maps"></div>
+
+    <footer class="ov-foot">
+      <div class="ov-nav">
+        <button type="button" class="ov-btn" id="ov-prev">◀ 이전</button>
+        <button type="button" class="ov-btn" id="ov-next">다음 ▶</button>
+      </div>
+      <label class="ov-opacity">투명도 <input type="range" id="ov-opacity" min="0.3" max="1" step="0.05"></label>
+      <div class="ov-log" id="ov-log"></div>
+      <div class="ov-keys">Alt+Shift+L 잠금 · Alt+Shift+←/→ 단계 · Alt+Shift+O 숨기기</div>
+    </footer>
+  </div>
+
+  <script src="../data/poe1.js"></script>
+  <script src="../data/poe2.js"></script>
+  <script src="../data/layouts-poe1.js"></script>
+  <script src="../data/areas-poe1.js"></script>
+  <script src="overlay.js"></script>
+</body>
+</html>

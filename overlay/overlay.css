@@ -1,0 +1,58 @@
+/* 유배자 길잡이 오버레이 — 반투명 창 */
+:root { --ov-alpha: .85; --gold: #d6a85a; --gold-2: #f0c97c; --text: #ece3d2; --muted: #a39885; --line: rgba(214, 168, 90, .35); --green: #7fbf7a; --red: #e0705f; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+body { font: 13px/1.5 "Malgun Gothic", "맑은 고딕", system-ui, sans-serif; color: var(--text); user-select: none; }
+
+.ov { height: 100%; display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border-radius: 10px;
+  background: rgba(12, 10, 8, var(--ov-alpha)); border: 1px solid var(--line); }
+/* 잠금 풀린 동안: 머리 부분을 잡고 창을 옮길 수 있어요 */
+.ov-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; -webkit-app-region: drag; }
+.ov-head button, .ov-seg { -webkit-app-region: no-drag; }
+.ov-title { font-weight: 700; color: var(--gold-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ov-mark { color: var(--gold); font-size: 11px; }
+.ov-btns { display: flex; gap: 4px; align-items: center; }
+.ov-btn { border: 1px solid var(--line); background: rgba(0, 0, 0, .35); color: var(--muted); border-radius: 6px; padding: 2px 8px; font: inherit; font-size: 12px; cursor: pointer; }
+.ov-btn:hover { color: var(--text); border-color: var(--gold); }
+.ov-seg { display: flex; border: 1px solid var(--line); border-radius: 99px; overflow: hidden; }
+.ov-seg button { border: 0; background: none; color: var(--muted); font: inherit; font-size: 11.5px; padding: 1px 8px; cursor: pointer; }
+.ov-seg button.on { background: var(--gold); color: #1a1408; font-weight: 700; }
+
+.ov-zone { font-size: 12px; color: var(--muted); border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+.ov-zone strong { color: var(--gold-2); }
+
+.ov-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.ov-step { border-radius: 6px; padding: 4px 6px; cursor: pointer; opacity: .7; }
+.ov-step.cur { opacity: 1; background: rgba(214, 168, 90, .14); border-left: 3px solid var(--gold); }
+.ov-step-head { display: flex; gap: 6px; align-items: baseline; }
+.ov-step-n { flex: 0 0 auto; font-size: 11px; color: var(--muted); min-width: 1.4em; }
+.ov-step-zone { font-weight: 700; }
+.ov-opt { font-size: 10.5px; color: var(--muted); border: 1px solid var(--line); border-radius: 99px; padding: 0 5px; }
+.ov-step-text { margin: 2px 0 0; font-size: 12.5px; color: #ddd2bf; }
+.ov-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+.ov-chip { font-size: 11px; border-radius: 4px; padding: 0 6px; background: rgba(0, 0, 0, .4); border: 1px solid var(--line); }
+.ov-chip.sp { color: var(--gold-2); font-weight: 700; }
+.ov-chip.res { color: #7fb0e0; }
+.ov-chip.res.bad { color: var(--red); font-weight: 700; }
+.ov-chip.respec { color: #b99ae6; }
+.ov-chip.trial { color: #6fc6b8; }
+.ov-chip.stat, .ov-chip.choice { color: var(--green); }
+
+.ov-maps { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 6px; }
+.ov-map-imgs { display: grid; gap: 4px; }
+.ov-map-imgs.n2, .ov-map-imgs.n3, .ov-map-imgs.n4 { grid-template-columns: 1fr 1fr; }
+.ov-map-imgs img { width: 100%; display: block; border-radius: 5px; opacity: .92; }
+.ov-map-cap { font-size: 11px; color: var(--muted); text-align: center; margin-top: 2px; }
+
+.ov-foot { display: flex; flex-direction: column; gap: 4px; border-top: 1px solid var(--line); padding-top: 4px; }
+.ov-nav { display: flex; justify-content: space-between; }
+.ov-opacity { font-size: 11px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+.ov-opacity input { flex: 1; accent-color: var(--gold); }
+.ov-log { display: flex; flex-wrap: wrap; gap: 4px; }
+.ov-link { border: 0; background: none; color: var(--muted); font: inherit; font-size: 11px; padding: 0; cursor: pointer; text-decoration: underline dotted; }
+.ov-keys { font-size: 10.5px; color: var(--muted); opacity: .8; }
+
+/* 잠금 중(마우스 통과): 버튼과 설정은 숨기고 내용만 보여 줘요 */
+body.locked .ov-btns button:not(#ov-lock), body.locked .ov-seg, body.locked .ov-opacity, body.locked .ov-log, body.locked .ov-nav { display: none; }
+body.locked .ov-head { -webkit-app-region: no-drag; }
+body.locked .ov-step { cursor: default; }
