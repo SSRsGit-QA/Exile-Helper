@@ -212,7 +212,12 @@
   const LIQ_MIN = 0.8;        // 이 값보다 낮으면 "거래가 뜸함"
   state.market = state.market || {};
   const ms = state.market;
-  ms.hold = ms.hold || 1;
+  // 들고 있는 기간은 분석에 있는 값(1~7일, 2·3·4주) 중 하나, 기준 화폐는 기본 "신성한 오브"
+  if (M && !M.rule.holds.includes(ms.hold)) ms.hold = 1;
+  if (!["divine", "chaos"].includes(ms.base)) ms.base = "divine";
+  const holdLabel = (h) => (h === 1 ? "1일 (다음 날 팔기)" : h % 7 === 0 && h > 7 ? `${h / 7}주 (${h}일)` : `${h}일`);
+  const holdShort = (h) => (h === 1 ? "다음 날" : h % 7 === 0 && h > 7 ? `${h / 7}주 뒤` : `${h}일 뒤`);
+  const fmtPrice = (p) => (ms.base === "chaos" ? `약 ${p}c` : `약 ${p < 1 ? p.toFixed(2) : p.toFixed(1)} 디바인`);
 
   function todayDay() {
     if (!ms.start) return null;
@@ -220,7 +225,7 @@
     const s0 = new Date(ms.start + "T00:00:00");
     return Math.round((t - s0) / DAY);
   }
-  const maxDay = () => M.lists[0].length - 1;
+  const maxDay = () => M.lists.divine[0].length - 1;
   function clampDay(d) { return Math.max(0, Math.min(maxDay(), d)); }
   const pct = (x) => (x >= 0 ? "+" : "") + Math.round(x * 100) + "%";
 
@@ -245,12 +250,12 @@
     [...types].sort((a, b) => a[1].localeCompare(b[1], "ko")).forEach(([v, k]) => { const o = el("option", null, k); o.value = v; sel.append(o); });
 
     const hold = $("m-hold");
-    for (let h = 1; h <= M.rule.maxHold; h++) {
-      const o = el("option", null, h === 1 ? "1일 (다음 날 팔기)" : h + "일");
-      o.value = String(h);
-      hold.append(o);
-    }
+    M.rule.holds.forEach((h) => { const o = el("option", null, holdLabel(h)); o.value = String(h); hold.append(o); });
     hold.value = String(ms.hold);
+
+    const base = $("m-base");
+    base.value = ms.base;
+    base.addEventListener("change", () => { ms.base = base.value; save(); renderMarket(); });
 
     $("m-start").value = ms.start || "";
     $("m-liq").checked = !!ms.liq;
@@ -274,6 +279,8 @@
     [
       `지난 ${M.leagues.length}개 시즌(${M.leagues.map((l) => l.name).join(", ")})의 하루 단위 시세를 비교했어요. 시즌 첫날을 D+0으로 셌어요.`,
       `사는 날 가격이 ${r.minPrice}카오스 이상이고, 신뢰도가 높은 기록만 썼어요.`,
+      "신성한 오브 기준(추천): 카오스 오브는 시즌 초에 가치가 크게 떨어져요(지난 시즌들에서 첫날→다음 날 신성한 오브 값이 약 2배). 그래서 그날그날의 신성한 오브 값으로 나눠서 비교해요. \"신성한 오브를 그냥 들고 있었을 때보다 얼마나 더 벌었나\"와 같은 뜻이에요.",
+      "카오스 기준: 카오스 개수로만 비교해요. 카오스 자체의 가치 하락이 섞여서 상승률이 실제보다 크게 보일 수 있어요.",
       `최소 ${r.minLeagues}개 시즌에 기록이 있고, 그중 ${Math.round(r.minHitRate * 100)}% 이상의 시즌에서 파는 날까지 ${Math.round(r.up * 100)}% 넘게 오른 아이템만 골랐어요.`,
       `오른 폭의 중간값이 ${Math.round(r.minMedian * 100)}% 이상인 것만 남기고, "오른 폭 × 오른 시즌 비율"이 큰 순서로 ${SHOW}개까지 보여 줘요.`,
       `"거래가 뜸한 아이템"은 poe.ninja 기록 중 신뢰도가 높은 날(매물이 충분했던 날)이 ${Math.round(LIQ_MIN * 100)}% 미만인 아이템이에요. 실제 거래량은 공개 기록에 없어서 이 값으로 대신 판단해요.`,
@@ -301,7 +308,8 @@
     renderRate();
 
     const d = clampDay(ms.day ?? 1);
-    const h = Math.min(Math.max(1, ms.hold), M.rule.maxHold);
+    const h = ms.hold;
+    const hi = M.rule.holds.indexOf(h);
     const t = todayDay();
     // 문구 길이가 바뀌어도 옆의 "들고 있는 기간"이 움직이지 않도록 짧게 쓰고, 칸 너비는 CSS로 고정해요
     $("m-today").textContent = t == null ? "시작일을 넣어 주세요" : t < 0 ? "시즌 시작 전" : `오늘은 시즌 D+${t}일`;
@@ -314,7 +322,7 @@
 
     const type = $("m-type").value;
     const q = $("m-search").value.trim().toLowerCase();
-    const all = M.lists[h - 1][d];
+    const all = M.lists[ms.base][hi][d];
     const rows = all.filter(([i]) => {
       const it = M.items[i];
       return (!type || it.type === type) && (!q || searchText(it).includes(q)) && (!ms.liq || it.liq >= LIQ_MIN);
@@ -343,8 +351,8 @@
 
       const nums = el("div", "m-nums");
       const box = (k, v, cls) => { const b = el("div", "m-num " + (cls || "")); b.append(el("span", "k", k), el("span", "v", v)); nums.append(b); };
-      box(h === 1 ? "다음 날 오른 폭(중간값)" : `${h}일 뒤 오른 폭(중간값)`, pct(med), "up");
-      box("사는 가격(중간값)", `약 ${price}c`);
+      box(`${holdShort(h)} 오른 폭 · ${ms.base === "chaos" ? "카오스" : "신성한 오브"} 기준`, pct(med), "up");
+      box("사는 가격(중간값)", fmtPrice(price));
 
       const perBox = el("div", "m-per");
       M.leagues.forEach((l, j) => {

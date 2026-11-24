@@ -20,13 +20,17 @@ const LEAGUES = ["Mirage", "Keepers", "Mercenaries", "Settlers", "Necropolis", "
 
 // 분석 기준
 const MAX_DAY = 60;        // 사는 날: D+0 ~ D+59
-const MAX_HOLD = 7;        // 들고 있는 기간: 1 ~ 7일
+const HOLDS = [1, 2, 3, 4, 5, 6, 7, 14, 21, 28]; // 들고 있는 기간(일): 1~7일, 2·3·4주
+const MAX_HOLD = Math.max(...HOLDS);
+// 기준 화폐: 카오스 오브는 시즌 초에 가치가 크게 떨어져서(D+0→D+1에 신성한 오브 값이 약 2배) 카오스로 재면 상승률이 부풀려져요.
+// 그래서 "신성한 오브 기준"(그날그날 신성한 오브 값으로 나눈 가격)으로도 계산해요. 신성한 오브를 그냥 들고 있는 것보다 얼마나 나았는지와 같은 뜻이에요.
+const BASES = ["divine", "chaos"];
 const MIN_PRICE = 10;      // 사는 날 가격이 이 값(카오스) 이상인 것만 (너무 싼 건 오차가 크고 잘 안 팔림)
 const UP = 0.05;           // 파는 날까지 5% 넘게 오르면 "올랐다"로 셈
 const MIN_LEAGUES = 4;     // 최소 몇 시즌의 기록이 있어야 하는지
 const MIN_HIT_RATE = 0.75; // 오른 시즌 비율
 const MIN_MEDIAN = 0.10;   // 오른 폭의 중간값
-const KEEP = 40;           // 날짜·기간마다 저장할 후보 수 (화면에서는 걸러서 20개를 보여 줌)
+const KEEP = 30;           // 날짜·기간마다 저장할 후보 수 (화면에서는 걸러서 20개를 보여 줌)
 
 // 거래가 느리거나 종류가 너무 잘게 나뉜 분류는 제외
 const SKIP_TYPES = new Set(["BaseType", "Map", "BlightedMap", "BlightRavagedMap", "UniqueMap", "IncursionTemple", "HelmetEnchant", "Unknown"]);
@@ -152,40 +156,50 @@ function itemId(k, s) {
   return items.length - 1;
 }
 
-const lists = []; // lists[h-1][d] = [[아이템 번호, 중간값, 사는 가격, [시즌별 등락...]], ...]
-for (let h = 1; h <= MAX_HOLD; h++) {
-  const byDay = [];
-  for (let d = 0; d < MAX_DAY; d++) {
-    const picks = [];
-    for (const k of keys) {
-      let info = null, n = 0, hits = 0;
-      const rets = [], buys = [], per = [];
-      for (const L of leagues) {
-        const s = L.series.get(k);
-        const a = s?.p[d], b = s?.p[d + h];
-        if (a >= MIN_PRICE && b > 0) {
-          const r = b / a - 1;
-          rets.push(r); buys.push(a); per.push(round(r)); n++; if (r > UP) hits++;
-          info = info || s;
-        } else per.push(null);
+// 시즌별 신성한 오브 값(카오스) — 신성한 오브 기준 계산에 씀
+const divOf = (L) => L.series.get("Currency|Divine Orb")?.p;
+for (const L of leagues) if (!divOf(L)) throw new Error(`${L.name}: 신성한 오브 시세가 없어요`);
+
+// lists[기준 화폐][기간 순번][d] = [[아이템 번호, 오른 폭 중간값, 사는 가격(기준 화폐), [시즌별 등락...]], ...]
+const lists = {};
+for (const base of BASES) {
+  lists[base] = [];
+  for (const h of HOLDS) {
+    const byDay = [];
+    for (let d = 0; d < MAX_DAY; d++) {
+      const picks = [];
+      for (const k of keys) {
+        let info = null, n = 0, hits = 0;
+        const rets = [], buys = [], per = [];
+        for (const L of leagues) {
+          const s = L.series.get(k);
+          const a = s?.p[d], b = s?.p[d + h];
+          const da = divOf(L)[d], db = divOf(L)[d + h];
+          const ok = a >= MIN_PRICE && b > 0 && (base === "chaos" || (da > 0 && db > 0));
+          if (ok) {
+            const r = base === "chaos" ? b / a - 1 : (b / db) / (a / da) - 1;
+            rets.push(r); buys.push(base === "chaos" ? a : a / da); per.push(round(r)); n++; if (r > UP) hits++;
+            info = info || s;
+          } else per.push(null);
+        }
+        if (n < MIN_LEAGUES || hits / n < MIN_HIT_RATE) continue;
+        const med = median(rets);
+        if (med < MIN_MEDIAN) continue;
+        picks.push({ k, info, med, score: med * (hits / n), price: median(buys), per });
       }
-      if (n < MIN_LEAGUES || hits / n < MIN_HIT_RATE) continue;
-      const med = median(rets);
-      if (med < MIN_MEDIAN) continue;
-      picks.push({ k, info, med, score: med * (hits / n), price: median(buys), per });
+      picks.sort((x, y) => y.score - x.score);
+      byDay.push(picks.slice(0, KEEP).map((p) => [itemId(p.k, p.info), round(p.med), round(p.price, base === "chaos" ? 1 : 3), p.per]));
     }
-    picks.sort((x, y) => y.score - x.score);
-    byDay.push(picks.slice(0, KEEP).map((p) => [itemId(p.k, p.info), round(p.med), round(p.price, 1), p.per]));
+    lists[base].push(byDay);
+    console.log(`${base === "chaos" ? "카오스" : "신성한 오브"} 기준 ${h}일 보유: 후보가 있는 날 ${byDay.filter((x) => x.length).length}/${MAX_DAY}, 첫 주 평균 후보 ${Math.round(byDay.slice(0, 7).reduce((s, x) => s + x.length, 0) / 7)}개`);
   }
-  lists.push(byDay);
-  console.log(`${h}일 보유: 후보가 있는 날 ${byDay.filter((x) => x.length).length}/${MAX_DAY}`);
 }
 
 const out = {
   generated: new Date().toISOString().slice(0, 10),
   source: "poe.ninja 공개 데이터 (CC BY-SA), 한글 이름: poedb.tw",
   leagues: leagues.map((L) => ({ name: L.name, start: L.start })),
-  rule: { minPrice: MIN_PRICE, up: UP, minLeagues: MIN_LEAGUES, minHitRate: MIN_HIT_RATE, minMedian: MIN_MEDIAN, maxDay: MAX_DAY, maxHold: MAX_HOLD },
+  rule: { minPrice: MIN_PRICE, up: UP, minLeagues: MIN_LEAGUES, minHitRate: MIN_HIT_RATE, minMedian: MIN_MEDIAN, maxDay: MAX_DAY, holds: HOLDS, bases: BASES },
   typeKo: TYPE_KO,
   items,
   lists,
