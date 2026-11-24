@@ -16,8 +16,10 @@
   state.game = GAMES[state.game] ? state.game : "poe1";
   state.games = state.games || {};
   state.onlyRewards = !!state.onlyRewards;
-  const VIEWS = { guide: "액트 가이드", market: "시세 분석", regex: "정규식" };
+  const VIEWS = { guide: "액트 가이드", market: "시세 분석", regex: "정규식", jewel: "무궁한 주얼" };
   if (!VIEWS[state.view]) state.view = "guide";
+  // "무궁한 주얼" 안내 화면은 PoE2 전용이에요 (PoE1은 계산기 페이지로 바로 가요)
+  if (state.view === "jewel" && state.game !== "poe2") state.view = "guide";
 
   const g = () => GAMES[state.game];
   const gs = () => {
@@ -48,6 +50,7 @@
     document.querySelectorAll("#view-switch button").forEach((b) => {
       b.setAttribute("aria-selected", String(b.dataset.view === state.view));
     });
+    document.querySelector("#view-switch .seg-link")?.setAttribute("aria-selected", String(state.view === "jewel"));
     for (const v of Object.keys(VIEWS)) $("view-" + v).hidden = state.view !== v;
     const menu = VIEWS[state.view];
     $("game-title").textContent = g().name + " 액트 가이드";
@@ -519,11 +522,29 @@
 
   // 버튼 연결
   document.querySelectorAll("#game-switch button").forEach((b) => {
-    b.addEventListener("click", () => { state.game = b.dataset.game; save(); render(); window.scrollTo({ top: 0 }); });
+    b.addEventListener("click", () => {
+      state.game = b.dataset.game;
+      // PoE2 "무궁한 주얼" 안내 화면에서 PoE1을 누르면 PoE1 계산기로 가요 (돌아오면 액트 가이드부터)
+      if (state.view === "jewel" && state.game !== "poe2") {
+        state.view = "guide"; save();
+        location.href = document.querySelector("#view-switch .seg-link").href;
+        return;
+      }
+      save(); render(); window.scrollTo({ top: 0 });
+    });
   });
   document.querySelectorAll("#view-switch button").forEach((b) => {
     b.addEventListener("click", () => { state.view = b.dataset.view; save(); render(); window.scrollTo({ top: 0 }); });
   });
+
+  // "무궁한 주얼": PoE1이면 계산기 페이지로 가고, PoE2면 "작업 예정" 안내 화면을 보여 줘요
+  const jewelLink = document.querySelector("#view-switch .seg-link");
+  jewelLink?.addEventListener("click", (e) => {
+    if (state.game !== "poe2") return; // PoE1: 링크 그대로 jewel/tree 로 이동
+    e.preventDefault();
+    state.view = "jewel"; save(); render(); window.scrollTo({ top: 0 });
+  });
+  $("jewel-go-poe1")?.addEventListener("click", () => { location.href = jewelLink.href; });
 
   // 초기화 버튼: 실수 방지를 위해 한 번 누르면 "한 번 더 누르면 초기화"로 바뀌고, 3초 안에 다시 누르면 실행해요.
   function armedButton(btn, run) {

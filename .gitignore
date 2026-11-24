@@ -1,3 +1,5 @@
 raw/
 dist/
 overlay/node_modules/
+timeless/node_modules/
+timeless/.svelte-kit/

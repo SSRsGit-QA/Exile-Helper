@@ -1,0 +1,13 @@
+{
+  "note": "무궁한 주얼 계산기 한글판이 바탕으로 삼은 원본 버전이에요. 화면 코드와 계산 엔진(calculator.wasm)을 이 버전에서 가져왔어요. 새 버전 확인: node scripts/check-jewel-update.mjs",
+  "upstream": "Vilsol/timeless-jewels",
+  "branch": "main",
+  "commit": "34f834dd96cfb22cb78c1f57de90c9b1a79e4dc8",
+  "date": "2026-11-14T00:39:35+02:00",
+  "message": "test: name passives, alternates and stats by game Id, not row index",
+  "wasm": {
+    "source": "gh-pages 브랜치의 calculator.wasm",
+    "deployOf": "34f834dd96cfb22cb78c1f57de90c9b1a79e4dc8",
+    "fetched": "2026-11-24"
+  }
+}

@@ -1,0 +1,13 @@
+.DS_Store
+node_modules
+/build
+/.svelte-kit
+/package
+.env
+.env.*
+!.env.example
+static/calculator.wasm
+.idea/
+static/poe_tree.pngnode_modules/
+.svelte-kit/
+build/

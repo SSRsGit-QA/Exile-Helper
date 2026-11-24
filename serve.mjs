@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import { updateLive, LIVE_FILE } from "./scripts/live.mjs";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8", ".png": "image/png", ".jpg": "image/jpeg", ".woff2": "font/woff2", ".txt": "text/plain; charset=utf-8" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8", ".png": "image/png", ".jpg": "image/jpeg", ".wasm": "application/wasm", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".txt": "text/plain; charset=utf-8" };
 const PORT = Number(process.env.PORT) || 8081;
 const ORIGINS = new Set([`http://localhost:${PORT}`, `http://127.0.0.1:${PORT}`]);
 
@@ -57,10 +57,13 @@ http
       return res.writeHead(403).end();
     }
 
-    const file = path.join(ROOT, urlPath.endsWith("/") ? urlPath + "index.html" : urlPath);
-    // 사이트 폴더 밖, 숨김 폴더(.git 등), 원본 시세 기록(raw), 분석 프로그램(scripts), 오버레이 앱(overlay)은 보여 주지 않아요
+    let file = path.join(ROOT, urlPath.endsWith("/") ? urlPath + "index.html" : urlPath);
+    // "/jewel/tree" 처럼 확장자 없는 주소는 "tree.html" 을 찾아요 (GitHub Pages 와 같은 방식)
+    if (!path.extname(file) && !fs.existsSync(file) && fs.existsSync(file + ".html")) file += ".html";
+    // 사이트 폴더 밖, 숨김 폴더(.git 등), 원본 시세 기록(raw), 분석 프로그램(scripts), 오버레이 앱(overlay),
+    // 무궁한 주얼 계산기 원본 코드(timeless — 만든 결과는 jewel 폴더)는 보여 주지 않아요
     const rel = path.relative(ROOT, file);
-    if (rel.startsWith("..") || path.isAbsolute(rel) || rel.split(path.sep).some((p) => p.startsWith(".")) || /^(raw|scripts|overlay)([\\/]|$)/.test(rel) || rel === "serve.mjs") {
+    if (rel.startsWith("..") || path.isAbsolute(rel) || rel.split(path.sep).some((p) => p.startsWith(".")) || /^(raw|scripts|overlay|timeless)([\\/]|$)/.test(rel) || rel === "serve.mjs") {
       return res.writeHead(404).end("Not found");
     }
     const headers = { "Content-Type": TYPES[path.extname(file)] || "application/octet-stream" };

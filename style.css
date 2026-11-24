@@ -44,6 +44,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .seg button { border: 0; background: none; padding: 6px 14px; border-radius: 999px; color: var(--muted); font-weight: 700; font-size: 14px; white-space: nowrap; }
 .seg button:hover { color: var(--text); }
 .seg button[aria-selected="true"] { background: var(--gold); color: #1a1408; }
+/* 메뉴 안의 다른 페이지로 가는 링크 (무궁한 주얼 계산기) */
+.seg-link { padding: 6px 14px; border-radius: 999px; color: var(--muted); font-weight: 700; font-size: 14px; white-space: nowrap; text-decoration: none; }
+.seg-link:hover { color: var(--text); }
+.seg-link[aria-selected="true"] { background: var(--gold); color: #1a1408; }
+@media (max-width: 480px) { .seg-link { padding: 6px 11px; font-size: 13px; } }
 
 /* 소개 */
 .intro { padding: 28px 0 8px; }

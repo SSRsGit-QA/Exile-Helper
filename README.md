@@ -122,6 +122,18 @@ npm.cmd start
 - 지역 코드 짝 데이터: `node scripts/build-areas.mjs` (RePoE world_areas 사용)
 - PowerShell에서 `npm`이 막히면 `npm.cmd`를 쓰면 됩니다.
 
+## 무궁한 주얼 계산기 (PoE1, 한글판)
+
+상단 메뉴의 **무궁한 주얼**을 누르면 열립니다 (`jewel/tree`). [vilsol/timeless-jewels](https://github.com/Vilsol/timeless-jewels)를 한글로 바꾼 것입니다.
+
+- **라이선스: GPL-3.0.** 원본이 GPL-3.0이라 고친 한글판도 같은 조건이고, 소스는 `timeless/` 폴더에 있습니다(원본 LICENSE·THIRD_PARTY_NOTICES 포함). 공개할 때 이 폴더도 같이 공개해야 합니다.
+- 계산 엔진(`calculator.wasm`)은 원작자가 배포한 것(원본 커밋 34f834d와 같은 버전)을 그대로 씁니다.
+- 한글 자료: `node scripts/build-jewel-ko.mjs` → `timeless/static/ko/jewel-ko.json` (RePoE 한글 패시브 트리·효과 문구, poedb 이름 목록)
+- 다시 만들기: `timeless` 폴더에서 `npx pnpm@9.15.9 install` 후 `npx pnpm@9.15.9 build` → 결과가 `jewel/` 폴더에 생깁니다.
+- 사이트를 다른 주소 아래에 올릴 때는 `BASE_PATH` 환경 변수로 주소 앞부분을 바꿔서 만듭니다 (예: `/poe-guide/jewel`).
+- 일부 정복자·패시브 이름은 공식 한글 표기를 확인하지 못해 영어로 둡니다.
+- **새 버전 확인**: `node scripts/check-jewel-update.mjs` — 원본에 새 버전이 나왔는지, 계산 엔진·패시브 트리·화면 코드 중 무엇이 바뀌었는지 알려 줍니다. (지금 쓰는 버전은 `timeless/UPSTREAM.json`) Claude 앱 예약 작업으로 매주 월요일 오전 10시쯤 자동 확인합니다.
+
 ## 내 컴퓨터에서 보기
 
 ```
