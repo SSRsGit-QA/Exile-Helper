@@ -12,7 +12,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DIST = path.join(ROOT, "dist");
 
 // 공개할 것: 화면 파일 + 자료 + 아이콘 + 글꼴
-const PUBLIC = ["index.html", "style.css", "app.js", "data", "assets", "fonts"];
+const PUBLIC = ["index.html", "style.css", "app.js", "regex.js", "data", "assets", "fonts"];
 
 fs.rmSync(DIST, { recursive: true, force: true });
 fs.mkdirSync(DIST);
