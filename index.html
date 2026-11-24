@@ -22,6 +22,7 @@
         <div class="seg" id="view-switch" role="tablist" aria-label="메뉴 선택">
           <button type="button" role="tab" data-view="guide">액트 가이드</button>
           <button type="button" role="tab" data-view="market">시세 분석</button>
+          <button type="button" role="tab" data-view="regex">정규식</button>
         </div>
         <div class="seg" id="game-switch" role="tablist" aria-label="게임 선택">
           <button type="button" role="tab" data-game="poe1">PoE 1</button>
@@ -37,13 +38,16 @@
       <section class="intro">
         <h1 id="game-title"></h1>
         <p id="game-note"></p>
+      </section>
+
+      <!-- 조작 패널: 스크롤해도 위에 붙어 있어요 -->
+      <section class="panel sticky-panel" id="guide-panel">
         <div class="overall">
           <div class="overall-label"><span>전체 진행률</span><strong id="overall-text"></strong></div>
           <div class="bar"><div class="bar-fill" id="overall-bar"></div></div>
         </div>
+        <nav class="acts" id="act-tabs" aria-label="액트 선택"></nav>
       </section>
-
-      <nav class="acts" id="act-tabs" aria-label="액트 선택"></nav>
 
       <div class="layout">
         <section class="steps-panel">
@@ -90,7 +94,7 @@
 
       <!-- PoE 1: 지난 시즌 분석 -->
       <div id="market-main">
-        <section class="m-controls">
+        <section class="m-controls panel sticky-panel" id="market-panel">
           <div class="m-top">
             <div class="m-row">
               <label class="m-field">
@@ -156,10 +160,36 @@
         </section>
       </div>
     </div>
+
+    <!-- 정규식 생성기 (그리는 코드는 regex.js) -->
+    <div id="view-regex" hidden>
+      <section class="intro">
+        <h1 id="rx-title">정규식 생성기</h1>
+        <p>조건을 고르면 게임의 창고·상인 검색창에 붙여 넣을 검색어를 만들어 줘요. 조건에 맞는 아이템이 밝게 표시돼요. 영어 게임과 한글 게임용이 따로 나와요.</p>
+      </section>
+      <section class="panel sticky-panel" id="rx-panel">
+        <div class="rx-tabs seg" id="rx-tabs" role="tablist" aria-label="정규식 종류"></div>
+        <div class="rx-outs">
+          <div class="rx-out">
+            <div class="rx-out-head"><span class="rx-lang">한글 게임</span><span class="rx-len" id="rx-len-ko"></span></div>
+            <div class="rx-out-row"><code class="rx-code" id="rx-code-ko"></code><button type="button" class="ghost rx-copy" data-lang="ko">복사</button></div>
+          </div>
+          <div class="rx-out">
+            <div class="rx-out-head"><span class="rx-lang">영어 게임</span><span class="rx-len" id="rx-len-en"></span></div>
+            <div class="rx-out-row"><code class="rx-code" id="rx-code-en"></code><button type="button" class="ghost rx-copy" data-lang="en">복사</button></div>
+          </div>
+        </div>
+        <div class="rx-tools">
+          <span class="rx-hint" id="rx-hint"></span>
+          <button type="button" class="ghost danger" id="rx-reset">이 탭 초기화</button>
+        </div>
+      </section>
+      <div id="rx-body"></div>
+    </div>
   </main>
 
   <footer class="wrap foot">
-    <p>시세 기록은 <a href="https://poe.ninja/poe1/data" target="_blank" rel="noopener">poe.ninja</a> 공개 데이터를 분석했어요. 지역·퀘스트·아이템의 한글 이름과 보상 수치는 <a href="https://poedb.tw/kr/" target="_blank" rel="noopener">poedb.tw</a> · <a href="https://poe2db.tw/kr/" target="_blank" rel="noopener">poe2db.tw</a> 한국어 데이터를 참고했어요.</p>
+    <p>시세 기록은 <a href="https://poe.ninja/poe1/data" target="_blank" rel="noopener">poe.ninja</a> 공개 데이터를 분석했어요. 지역·퀘스트·아이템의 한글 이름과 보상 수치는 <a href="https://poedb.tw/kr/" target="_blank" rel="noopener">poedb.tw</a> · <a href="https://poe2db.tw/kr/" target="_blank" rel="noopener">poe2db.tw</a> 한국어 데이터를 참고했어요. 정규식 생성기의 PoE1 옵션 문구는 <a href="https://repoe-fork.github.io/" target="_blank" rel="noopener">RePoE</a> 게임 데이터를 썼어요.</p>
     <p>이 사이트의 자료도 같은 조건으로 자유롭게 쓸 수 있어요: 액트 가이드 자료는 <a href="https://creativecommons.org/licenses/by-nc-sa/3.0/deed.ko" target="_blank" rel="noopener">CC BY-NC-SA 3.0</a>(비영리), 시세 분석 자료는 <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ko" target="_blank" rel="noopener">CC BY-SA 4.0</a> · 한글 아이템 이름은 CC BY-NC-SA 3.0. 이 사이트는 광고나 유료 기능 없이 비영리로 운영돼요.</p>
     <p>Path of Exile 및 관련 이름·이미지는 Grinding Gear Games의 자산이에요. This product isn't affiliated with or endorsed by Grinding Gear Games in any way.</p>
   </footer>
@@ -169,6 +199,8 @@
   <script src="data/market-poe1.js"></script>
   <script src="data/market-poe2.js"></script>
   <script src="data/live-poe1.js"></script>
+  <script src="data/regex-data.js"></script>
+  <script src="regex.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

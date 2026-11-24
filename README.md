@@ -19,6 +19,21 @@
   - 기준 화폐는 신성한 오브(기본) / 엑잘티드 오브 / 카오스 오브 중 고를 수 있습니다.
   - 고유 아이템은 0.5 리그 초반 약 60일 기록이 poe.ninja에 남아 있지 않아 시즌 초반에는 주로 화폐류가 나옵니다.
 
+- **정규식 생성기**: 조건을 고르면 게임의 창고·상인 검색창에 붙여 넣을 검색어를 한글 게임용·영어 게임용으로 만들어 줍니다.
+  - PoE 1: 아이템(이동 속도·저항·생명력·능력치·연결 등), 지도(피할 옵션·원하는 옵션, 수량·희귀도·무리 규모)
+  - PoE 2: 아이템(PoE1 조건 + 정신력), 경로석, 서판
+  - 옵션마다 "다른 옵션에는 없는 가장 짧은 글자 조각"을 미리 찾아 둬서 검색어가 짧아요. 게임 검색창 글자 수 제한은 PoE1 50자, PoE2 250자입니다.
+  - 지도·경로석의 한글 속성 이름(아이템 수량 등)과 PoE1 소켓 연결은 한글 게임에서 아직 확인하지 못해 "한글 확인 필요"로 표시해 두었습니다.
+
+## 정규식 데이터 다시 만들기
+
+```
+node scripts/build-regex-data.mjs
+```
+
+- PoE1 지도 옵션: RePoE(https://repoe-fork.github.io)의 `mods.min.json`, `stat_translations.min.json`, `Korean/stat_translations.min.json`을 `raw/repoe/`에 `mods.json`, `st_en.json`, `st_ko.json`으로 저장합니다.
+- PoE2 경로석·서판 옵션: poe2db의 `us/Waystones`, `kr/Waystones`, `us/Tablet`, `kr/Tablet` 페이지를 `raw/poe2db/pages/`에 `us_Waystones.html` 같은 이름으로 저장합니다.
+
 ## 시세 분석 다시 만들기
 
 1. https://poe.ninja/poe1/data 에서 시즌 zip을 받아 `raw/<시즌 이름>/` 폴더에 `<시즌>.currency.csv`, `<시즌>.items.csv`를 풀어 둡니다. (`raw` 폴더는 용량이 커서 저장소에 올리지 않습니다.)

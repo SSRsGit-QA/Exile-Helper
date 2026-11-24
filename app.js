@@ -16,7 +16,8 @@
   state.game = GAMES[state.game] ? state.game : "poe1";
   state.games = state.games || {};
   state.onlyRewards = !!state.onlyRewards;
-  state.view = state.view === "market" ? "market" : "guide";
+  const VIEWS = { guide: "액트 가이드", market: "시세 분석", regex: "정규식" };
+  if (!VIEWS[state.view]) state.view = "guide";
 
   const g = () => GAMES[state.game];
   const gs = () => {
@@ -47,9 +48,8 @@
     document.querySelectorAll("#view-switch button").forEach((b) => {
       b.setAttribute("aria-selected", String(b.dataset.view === state.view));
     });
-    $("view-guide").hidden = state.view !== "guide";
-    $("view-market").hidden = state.view !== "market";
-    const menu = state.view === "guide" ? "액트 가이드" : "시세 분석";
+    for (const v of Object.keys(VIEWS)) $("view-" + v).hidden = state.view !== v;
+    const menu = VIEWS[state.view];
     $("game-title").textContent = g().name + " 액트 가이드";
     $("game-note").textContent = g().note;
     $("market-title").textContent = g().name + " 시세 분석";
@@ -402,11 +402,20 @@
 
   function render() {
     renderSwitch();
-    if (state.view === "market") { renderMarket(); return; }
-    renderTabs();
-    renderSteps();
-    renderTracker();
+    if (state.view === "market") renderMarket();
+    else if (state.view === "regex") window.RegexTool?.render({ game: state.game, state: (state.regex = state.regex || {}), save });
+    else { renderTabs(); renderSteps(); renderTracker(); }
+    measure();
   }
+
+  // 위에 붙는 패널들이 서로 겹치지 않도록 머리(상단 메뉴)와 패널 높이를 재서 알려 줘요
+  function measure() {
+    const root = document.documentElement.style;
+    root.setProperty("--header-h", document.querySelector(".top").offsetHeight + "px");
+    const gp = $("guide-panel");
+    root.setProperty("--panel-h", (gp && gp.offsetParent ? gp.offsetHeight : 0) + "px");
+  }
+  window.addEventListener("resize", measure);
 
   // 버튼 연결
   document.querySelectorAll("#game-switch button").forEach((b) => {
