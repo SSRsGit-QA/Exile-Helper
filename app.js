@@ -178,9 +178,31 @@
     $("overall-text").textContent = `${pct}% (${doneAll}/${all})`;
   }
 
-  // ───────── 시세 분석 ─────────
-  const M = window.MARKET_POE1;
+  // ───────── 시세 분석 (PoE1·PoE2 공통) ─────────
+  const MARKETS = { poe1: window.MARKET_POE1, poe2: window.MARKET_POE2 };
+  const BASE_KO = { divine: "신성한 오브", exalted: "엑잘티드 오브", chaos: "카오스 오브" };
   const DAY = 86400000;
+  const SHOW = 20;            // 화면에 보여 줄 후보 수
+  const LIQ_MIN = 0.8;        // 이 값보다 낮으면 "거래가 뜸함"
+
+  // 게임마다 따로 기억해요: 시즌 시작일, 보는 날, 기간, 기준 화폐, 체크
+  state.markets = state.markets || {};
+  if (state.market) { state.markets.poe1 = state.markets.poe1 || state.market; delete state.market; } // 예전 저장값 옮기기
+  let M = null;   // 지금 게임의 분석 결과
+  let ms = {};    // 지금 게임의 화면 상태
+  function useGame() {
+    M = MARKETS[state.game] || null;
+    ms = state.markets[state.game] = state.markets[state.game] || {};
+    if (!M) return;
+    if (!M.rule.holds.includes(ms.hold)) ms.hold = 1;
+    if (!M.rule.bases.includes(ms.base)) ms.base = "divine";
+  }
+
+  const holdLabel = (h) => (h === 1 ? "1일 (다음 날 팔기)" : h % 7 === 0 && h > 7 ? `${h / 7}주 (${h}일)` : `${h}일`);
+  const holdShort = (h) => (h === 1 ? "다음 날" : h % 7 === 0 && h > 7 ? `${h / 7}주 뒤` : `${h}일 뒤`);
+  const num = (p) => (p < 1 ? p.toFixed(2) : p < 100 ? p.toFixed(1) : Math.round(p).toLocaleString("ko-KR"));
+  const fmtPrice = (p) => (ms.base === "chaos" ? `약 ${num(p)}c` : ms.base === "exalted" ? `약 ${num(p)} 엑잘` : `약 ${num(p)} 디바인`);
+  const leagueLabel = (l) => (l.ko ? `${l.ko} ${l.ver}` : l.name);
 
   // 화면을 열어 둔 동안 1시간마다 교환비 파일을 다시 읽어요 (새 값은 하루에 한 번 받아 둠)
   setInterval(() => {
@@ -191,9 +213,9 @@
     document.body.append(s);
   }, 60 * 60 * 1000);
 
-  // 오른쪽 위: 신성한 오브 1개 = 몇 카오스
+  // 오른쪽 위: 신성한 오브 1개 = 몇 카오스 (지금은 PoE1만)
   function renderRate() {
-    const LIVE = window.LIVE_POE1; // 현재 리그 교환비 (scripts/live.mjs 가 만듦)
+    const LIVE = state.game === "poe1" ? window.LIVE_POE1 : null; // 현재 리그 교환비 (scripts/live.mjs 가 만듦)
     const box = $("m-rate");
     if (!LIVE) { box.hidden = true; return; }
     box.hidden = false;
@@ -208,16 +230,6 @@
     }
     box.title = "poe.ninja 화폐 거래소 기준, 신성한 오브 1개를 사는 데 드는 카오스 오브 수";
   }
-  const SHOW = 20;            // 화면에 보여 줄 후보 수
-  const LIQ_MIN = 0.8;        // 이 값보다 낮으면 "거래가 뜸함"
-  state.market = state.market || {};
-  const ms = state.market;
-  // 들고 있는 기간은 분석에 있는 값(1~7일, 2·3·4주) 중 하나, 기준 화폐는 기본 "신성한 오브"
-  if (M && !M.rule.holds.includes(ms.hold)) ms.hold = 1;
-  if (!["divine", "chaos"].includes(ms.base)) ms.base = "divine";
-  const holdLabel = (h) => (h === 1 ? "1일 (다음 날 팔기)" : h % 7 === 0 && h > 7 ? `${h / 7}주 (${h}일)` : `${h}일`);
-  const holdShort = (h) => (h === 1 ? "다음 날" : h % 7 === 0 && h > 7 ? `${h / 7}주 뒤` : `${h}일 뒤`);
-  const fmtPrice = (p) => (ms.base === "chaos" ? `약 ${p}c` : `약 ${p < 1 ? p.toFixed(2) : p.toFixed(1)} 디바인`);
 
   function todayDay() {
     if (!ms.start) return null;
@@ -240,61 +252,83 @@
   }
   const searchText = (it) => [it.ko, it.en, it.baseKo, it.base, it.detail].filter(Boolean).join(" ").toLowerCase();
 
-  let marketReady = false;
+  // 분석 기준 설명 (게임마다 조금 달라요)
+  function ruleLines() {
+    const r = M.rule;
+    const poe1 = state.game === "poe1";
+    const lg = M.leagues.map(leagueLabel).join(", ");
+    return [
+      poe1
+        ? `지난 ${M.leagues.length}개 시즌(${lg})의 하루 단위 시세를 비교했어요. 시즌 첫날을 D+0으로 셌어요.`
+        : `PoE2 지난 ${M.leagues.length}개 리그(${lg})의 하루 단위 시세를 비교했어요. 하드코어·스탠다드·SSF는 뺐고, 시즌 첫날을 D+0으로 셌어요.`,
+      poe1 ? `사는 날 가격이 ${r.minPrice}카오스 이상이고, 신뢰도가 높은 기록만 썼어요.` : `사는 날 가격이 신성한 오브 ${r.minPriceDiv}개 이상인 것만 봤어요.`,
+      "신성한 오브 기준(추천): 그날그날의 신성한 오브 값으로 나눠서 비교해요. \"신성한 오브를 그냥 들고 있었을 때보다 얼마나 더 벌었나\"와 같은 뜻이에요.",
+      poe1
+        ? "카오스 기준: 카오스 개수로만 비교해요. 카오스는 시즌 초에 가치가 크게 떨어져서(첫날→다음 날 신성한 오브 값이 약 2배) 상승률이 실제보다 크게 보일 수 있어요."
+        : "엑잘티드·카오스 기준: 그 화폐 개수로만 비교해요. 엑잘티드 오브는 시즌이 갈수록 가치가 크게 떨어져서 엑잘티드 기준 상승률은 실제보다 크게 보일 수 있어요.",
+      r.minLeagues === M.leagues.length && r.minHitRate === 1
+        ? `리그가 ${M.leagues.length}개뿐이라, 모든 리그에서 파는 날까지 ${Math.round(r.up * 100)}% 넘게 오른 아이템만 골랐어요.`
+        : `최소 ${r.minLeagues}개 시즌에 기록이 있고, 그중 ${Math.round(r.minHitRate * 100)}% 이상의 시즌에서 파는 날까지 ${Math.round(r.up * 100)}% 넘게 오른 아이템만 골랐어요.`,
+      poe1
+        ? `오른 폭의 중간값이 ${Math.round(r.minMedian * 100)}% 이상인 것만 남기고, "오른 폭 × 오른 시즌 비율"이 큰 순서로 ${SHOW}개까지 보여 줘요.`
+        : `오른 폭의 평균이 ${Math.round(r.minMedian * 100)}% 이상인 것만 남기고, 한 리그에서만 크게 튄 아이템이 위로 오지 않도록 "두 리그 중 덜 오른 쪽"이 큰 순서로 ${SHOW}개까지 보여 줘요.`,
+      ...(poe1 ? [] : ["사는 날과 파는 날 모두 실제로 충분히 거래된 경우만 썼어요(화폐류는 그날 5개 이상 거래, 고유 아이템은 매물 5개 이상). 하루에 1개만 거래된 값은 크게 튀기 쉬워서예요."]),
+      poe1
+        ? `"거래가 뜸한 아이템"은 poe.ninja 기록 중 신뢰도가 높은 날(매물이 충분했던 날)이 ${Math.round(LIQ_MIN * 100)}% 미만인 아이템이에요. PoE1 지난 시즌 기록에는 실제 거래량이 없어서 이 값으로 대신 판단해요.`
+        : `"거래가 뜸한 아이템"은 기록이 있는 날 중 실제 거래가 있었던 날(고유 아이템은 매물 5개 이상)이 ${Math.round(LIQ_MIN * 100)}% 미만인 아이템이에요.`,
+      ...(poe1 ? [] : ["고유 아이템은 0.5 리그 초반(약 60일) 기록이 poe.ninja에 남아 있지 않아서, 시즌 초반 목록에는 주로 화폐류가 나와요."]),
+      `아이템 이름과 색상은 ${poe1 ? "poedb.tw" : "poe2db.tw"}의 한국어 데이터를 따랐어요. 한글 이름을 찾지 못한 아이템은 영어로 보여 줘요.`,
+      "거래 수수료, 실제로 팔리는 데 걸리는 시간은 계산에 넣지 않았어요.",
+    ];
+  }
+
+  // 버튼 연결은 한 번만, 게임이 바뀌면 선택 목록만 다시 채워요
+  let marketWired = false;
+  let filledFor = null;
   function setupMarket() {
-    if (marketReady || !M) return;
-    marketReady = true;
+    if (!marketWired) {
+      marketWired = true;
+      $("m-start").addEventListener("change", (e) => {
+        ms.start = e.target.value || null;
+        const t = todayDay();
+        if (t != null) ms.day = clampDay(t);
+        save(); renderMarket();
+      });
+      $("m-prev").addEventListener("click", () => { ms.day = clampDay(ms.day - 1); save(); renderMarket(); });
+      $("m-next").addEventListener("click", () => { ms.day = clampDay(ms.day + 1); save(); renderMarket(); });
+      $("m-go-today").addEventListener("click", () => { const t = todayDay(); if (t != null) { ms.day = clampDay(t); save(); renderMarket(); } });
+      $("m-hold").addEventListener("change", (e) => { ms.hold = Number(e.target.value); save(); renderMarket(); });
+      $("m-base").addEventListener("change", (e) => { ms.base = e.target.value; save(); renderMarket(); });
+      $("m-liq").addEventListener("change", (e) => { ms.liq = e.target.checked; save(); renderMarket(); });
+      $("m-type").addEventListener("change", () => renderMarket());
+      $("m-search").addEventListener("input", () => renderMarket());
+    }
+    if (filledFor === state.game) return;
+    filledFor = state.game;
+
+    const fill = (sel, entries, value) => {
+      sel.replaceChildren(...entries.map(([v, k]) => { const o = el("option", null, k); o.value = v; return o; }));
+      sel.value = value;
+    };
     const types = new Map();
     M.items.forEach((it) => types.set(it.type, M.typeKo[it.type] || it.type));
-    const sel = $("m-type");
-    [...types].sort((a, b) => a[1].localeCompare(b[1], "ko")).forEach(([v, k]) => { const o = el("option", null, k); o.value = v; sel.append(o); });
-
-    const hold = $("m-hold");
-    M.rule.holds.forEach((h) => { const o = el("option", null, holdLabel(h)); o.value = String(h); hold.append(o); });
-    hold.value = String(ms.hold);
-
-    const base = $("m-base");
-    base.value = ms.base;
-    base.addEventListener("change", () => { ms.base = base.value; save(); renderMarket(); });
-
+    fill($("m-type"), [["", "전체"], ...[...types].sort((a, b) => a[1].localeCompare(b[1], "ko"))], "");
+    fill($("m-hold"), M.rule.holds.map((h) => [String(h), holdLabel(h)]), String(ms.hold));
+    fill($("m-base"), M.rule.bases.map((b) => [b, BASE_KO[b] + (b === "divine" ? " (추천)" : "")]), ms.base);
     $("m-start").value = ms.start || "";
     $("m-liq").checked = !!ms.liq;
+    $("m-search").value = "";
     if (ms.day == null) ms.day = todayDay() ?? 1;
-    $("m-start").addEventListener("change", (e) => {
-      ms.start = e.target.value || null;
-      const t = todayDay();
-      if (t != null) ms.day = clampDay(t);
-      save(); renderMarket();
-    });
-    $("m-prev").addEventListener("click", () => { ms.day = clampDay(ms.day - 1); save(); renderMarket(); });
-    $("m-next").addEventListener("click", () => { ms.day = clampDay(ms.day + 1); save(); renderMarket(); });
-    $("m-go-today").addEventListener("click", () => { const t = todayDay(); if (t != null) { ms.day = clampDay(t); save(); renderMarket(); } });
-    hold.addEventListener("change", () => { ms.hold = Number(hold.value); save(); renderMarket(); });
-    $("m-liq").addEventListener("change", (e) => { ms.liq = e.target.checked; save(); renderMarket(); });
-    sel.addEventListener("change", () => renderMarket());
-    $("m-search").addEventListener("input", () => renderMarket());
-
-    const r = M.rule;
-    const rule = $("m-rule");
-    [
-      `지난 ${M.leagues.length}개 시즌(${M.leagues.map((l) => l.name).join(", ")})의 하루 단위 시세를 비교했어요. 시즌 첫날을 D+0으로 셌어요.`,
-      `사는 날 가격이 ${r.minPrice}카오스 이상이고, 신뢰도가 높은 기록만 썼어요.`,
-      "신성한 오브 기준(추천): 카오스 오브는 시즌 초에 가치가 크게 떨어져요(지난 시즌들에서 첫날→다음 날 신성한 오브 값이 약 2배). 그래서 그날그날의 신성한 오브 값으로 나눠서 비교해요. \"신성한 오브를 그냥 들고 있었을 때보다 얼마나 더 벌었나\"와 같은 뜻이에요.",
-      "카오스 기준: 카오스 개수로만 비교해요. 카오스 자체의 가치 하락이 섞여서 상승률이 실제보다 크게 보일 수 있어요.",
-      `최소 ${r.minLeagues}개 시즌에 기록이 있고, 그중 ${Math.round(r.minHitRate * 100)}% 이상의 시즌에서 파는 날까지 ${Math.round(r.up * 100)}% 넘게 오른 아이템만 골랐어요.`,
-      `오른 폭의 중간값이 ${Math.round(r.minMedian * 100)}% 이상인 것만 남기고, "오른 폭 × 오른 시즌 비율"이 큰 순서로 ${SHOW}개까지 보여 줘요.`,
-      `"거래가 뜸한 아이템"은 poe.ninja 기록 중 신뢰도가 높은 날(매물이 충분했던 날)이 ${Math.round(LIQ_MIN * 100)}% 미만인 아이템이에요. 실제 거래량은 공개 기록에 없어서 이 값으로 대신 판단해요.`,
-      "아이템 이름과 색상은 poedb.tw의 한국어 데이터를 따랐어요. 한글 이름을 찾지 못한 아이템은 영어로 보여 줘요.",
-      "거래 수수료, 실제로 팔리는 데 걸리는 시간은 계산에 넣지 않았어요.",
-    ].forEach((t) => rule.append(el("li", null, t)));
+    $("m-rule").replaceChildren(...ruleLines().map((t) => el("li", null, t)));
   }
 
   function renderMarket() {
-    const poe1 = state.game === "poe1" && !!M;
-    $("market-soon").hidden = poe1;
-    $("market-main").hidden = !poe1;
+    useGame();
+    const ready = !!M;
+    $("market-soon").hidden = ready;
+    $("market-main").hidden = !ready;
     const desc = $("market-desc");
-    if (poe1) {
+    if (ready) {
       // 설명 한 줄 + 기록 기준일은 다음 줄에 따로
       desc.replaceChildren(
         el("span", "m-desc-main", "지난 시즌들의 가격을 참고해서, 구매 후 시간이 지나 팔았을 때 이득볼 가능성이 있는 아이템 목록"),
@@ -303,7 +337,7 @@
     } else {
       desc.textContent = "지난 시즌들의 시세 흐름을 비교해서, 오늘 사서 내일 팔면 이득일 가능성이 높은 아이템을 골라 보여 줄 예정이에요.";
     }
-    if (!poe1) return;
+    if (!ready) return;
     setupMarket();
     renderRate();
 
@@ -345,20 +379,20 @@
       if (nm.en) title.append(el("span", "m-en", "(" + nm.en + ")"));
       if (it.detail) title.append(el("span", "m-sub", it.detail));
       const tags = el("div", "m-tags");
-      if (it.liq < LIQ_MIN) { const w = el("span", "chip m-thin", "거래 뜸함"); w.title = "매물이 적었던 날이 많은 아이템이에요"; tags.append(w); }
+      if (it.liq < LIQ_MIN) { const w = el("span", "chip m-thin", "거래 뜸함"); w.title = "거래가 적었던 날이 많은 아이템이에요"; tags.append(w); }
       tags.append(el("span", "chip item", M.typeKo[it.type] || it.type));
       head.append(title, tags);
 
       const nums = el("div", "m-nums");
       const box = (k, v, cls) => { const b = el("div", "m-num " + (cls || "")); b.append(el("span", "k", k), el("span", "v", v)); nums.append(b); };
-      box(`${holdShort(h)} 오른 폭 · ${ms.base === "chaos" ? "카오스" : "신성한 오브"} 기준`, pct(med), "up");
+      box(`${holdShort(h)} 오른 폭 · ${BASE_KO[ms.base]} 기준`, pct(med), "up");
       box("사는 가격(중간값)", fmtPrice(price));
 
       const perBox = el("div", "m-per");
       M.leagues.forEach((l, j) => {
         const v = per[j];
         const c = el("span", "m-league" + (v == null ? " none" : v > M.rule.up ? " pos" : " neg"));
-        c.append(el("span", null, l.name), el("b", null, v == null ? "기록 없음" : pct(v)));
+        c.append(el("span", null, leagueLabel(l)), el("b", null, v == null ? "기록 없음" : pct(v)));
         perBox.append(c);
       });
       li.append(head, nums, perBox);

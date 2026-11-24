@@ -17,6 +17,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; } /* 숨김 표시가 다른 디자인 규칙에 덮이지 않게 */
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
