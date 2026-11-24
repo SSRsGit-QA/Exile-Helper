@@ -98,18 +98,20 @@
                 <input type="date" id="m-start">
               </label>
               <p class="m-today" id="m-today"></p>
-              <label class="m-field">
-                <span>들고 있는 기간</span>
-                <select id="m-hold"></select>
-              </label>
-              <label class="m-field">
-                <span>기준 화폐</span>
-                <select id="m-base">
-                  <option value="divine">신성한 오브 (추천)</option>
-                  <option value="chaos">카오스 오브</option>
-                </select>
-              </label>
             </div>
+            <!-- 오른쪽 묶음: 들고 있는 기간 · 기준 화폐 · 교환비 -->
+            <div class="m-right">
+            <label class="m-field">
+              <span>들고 있는 기간</span>
+              <select id="m-hold"></select>
+            </label>
+            <label class="m-field">
+              <span>기준 화폐</span>
+              <select id="m-base">
+                <option value="divine">신성한 오브 (추천)</option>
+                <option value="chaos">카오스 오브</option>
+              </select>
+            </label>
             <div class="m-rate" id="m-rate" hidden>
               <div class="m-rate-main">
                 <img src="assets/divine.png" alt="신성한 오브" width="30" height="30">
@@ -119,6 +121,7 @@
                 <strong id="m-rate-value"></strong>
               </div>
               <span class="m-rate-sub" id="m-rate-sub"></span>
+            </div>
             </div>
           </div>
           <div class="m-day">

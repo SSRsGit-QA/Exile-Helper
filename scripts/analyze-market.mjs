@@ -33,10 +33,12 @@ const MIN_MEDIAN = 0.10;   // 오른 폭의 중간값
 const KEEP = 30;           // 날짜·기간마다 저장할 후보 수 (화면에서는 걸러서 20개를 보여 줌)
 
 // 거래가 느리거나 종류가 너무 잘게 나뉜 분류는 제외
-const SKIP_TYPES = new Set(["BaseType", "Map", "BlightedMap", "BlightRavagedMap", "UniqueMap", "IncursionTemple", "HelmetEnchant", "Unknown"]);
+// 갑충석(Scarab)은 3.30 리그에서 게임에서 삭제된 시스템이라 제외
+const SKIP_TYPES = new Set(["BaseType", "Map", "BlightedMap", "BlightRavagedMap", "UniqueMap", "IncursionTemple", "HelmetEnchant", "Unknown", "Scarab"]);
+const isRemoved = (name) => /\bScarab\b/i.test(name);
 
 const TYPE_KO = {
-  Currency: "화폐", Fragment: "조각", Scarab: "갑충석", Essence: "에센스", Fossil: "화석", Resonator: "공명기",
+  Currency: "화폐", Fragment: "조각", Essence: "에센스", Fossil: "화석", Resonator: "공명기",
   Oil: "성유", DivinationCard: "점술 카드", DeliriumOrb: "환영 오브", Incubator: "인큐베이터", Tattoo: "문신",
   Omen: "징조", Artifact: "유물", Beast: "야수", Invitation: "초대장", Memory: "기억", Coffin: "관", AllflameEmber: "올플레임 잔불",
   KalguuranRune: "칼구르 룬", Vial: "시약", UniqueWeapon: "고유 무기", UniqueArmour: "고유 방어구",
@@ -50,7 +52,7 @@ function colorOf(type) {
   if (type === "SkillGem") return "gem";
   if (type === "DivinationCard") return "card";
   if (type === "Beast") return "rare";
-  if (["Fragment", "Scarab", "Invitation", "Memory", "ClusterJewel"].includes(type)) return "normal";
+  if (["Fragment", "Invitation", "Memory", "ClusterJewel"].includes(type)) return "normal";
   return "currency";
 }
 
@@ -111,12 +113,12 @@ async function loadLeague(name) {
   await readCsv(path.join(dir, `${name}.currency.csv`), (c) => { if (!start || c[1] < start) start = c[1]; });
 
   await readCsv(path.join(dir, `${name}.currency.csv`), ([, date, get, pay, value, conf]) => {
-    if (pay !== "Chaos Orb") return;
+    if (pay !== "Chaos Orb" || isRemoved(get)) return;
     put("Currency|" + get, { name: get, type: "Currency", detail: "", base: "" }, date, Number(value), conf);
   });
 
   await readCsv(path.join(dir, `${name}.items.csv`), ([, date, , type, iname, base, variant, links, value, conf]) => {
-    if (SKIP_TYPES.has(type)) return;
+    if (SKIP_TYPES.has(type) || isRemoved(iname)) return;
     const key = [type, iname, base, variant, links].join("|");
     const detail = [variant, links].filter(Boolean).join(" · ");
     put(key, { name: iname, type, detail, base: base && base !== iname ? base : "" }, date, Number(value), conf);
