@@ -40,6 +40,9 @@ function fromOurPage(req) {
 
 http
   .createServer(async (req, res) => {
+    // 주소창에 localhost / 127.0.0.1 로 들어온 요청만 받아요.
+    // (다른 웹사이트가 자기 주소를 내 컴퓨터로 바꿔치기해서 이 서버를 몰래 읽는 "DNS 리바인딩" 공격을 막아요)
+    if (!ORIGINS.has("http://" + (req.headers.host || ""))) return res.writeHead(421).end();
     let urlPath;
     try { urlPath = decodeURIComponent(new URL(req.url, "http://x").pathname); } catch { return res.writeHead(400).end(); }
 

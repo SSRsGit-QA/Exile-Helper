@@ -293,7 +293,8 @@
   function renderRate() {
     const LIVE = state.game === "poe1" ? window.LIVE_POE1 : null; // 현재 리그 교환비 (scripts/live.mjs 가 만듦)
     const box = $("m-rate");
-    if (!LIVE) { box.hidden = true; return; }
+    // 받아 온 값이 이상하면(숫자가 아니면) 표시하지 않아요 — 화면 전체가 멈추지 않게
+    if (!LIVE || !Number.isFinite(LIVE.divineInChaos) || isNaN(Date.parse(LIVE.updated))) { box.hidden = true; return; }
     box.hidden = false;
     $("m-rate-value").textContent = LIVE.divineInChaos.toLocaleString("ko-KR");
     const t = new Date(LIVE.updated);
