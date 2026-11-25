@@ -61,9 +61,9 @@ http
     // "/jewel/tree" 처럼 확장자 없는 주소는 "tree.html" 을 찾아요 (GitHub Pages 와 같은 방식)
     if (!path.extname(file) && !fs.existsSync(file) && fs.existsSync(file + ".html")) file += ".html";
     // 사이트 폴더 밖, 숨김 폴더(.git 등), 원본 시세 기록(raw), 분석 프로그램(scripts), 오버레이 앱(overlay),
-    // 무궁한 주얼 계산기 원본 코드(timeless — 만든 결과는 jewel 폴더)는 보여 주지 않아요
+    // 무궁한 주얼 계산기 원본 코드(timeless — 만든 결과는 jewel 폴더), 개인용 자료(private)는 보여 주지 않아요
     const rel = path.relative(ROOT, file);
-    if (rel.startsWith("..") || path.isAbsolute(rel) || rel.split(path.sep).some((p) => p.startsWith(".")) || /^(raw|scripts|overlay|timeless)([\\/]|$)/.test(rel) || rel === "serve.mjs") {
+    if (rel.startsWith("..") || path.isAbsolute(rel) || rel.split(path.sep).some((p) => p.startsWith(".")) || /^(raw|scripts|overlay|timeless|private)([\\/]|$)/.test(rel) || rel === "serve.mjs") {
       return res.writeHead(404).end("Not found");
     }
     const headers = { "Content-Type": TYPES[path.extname(file)] || "application/octet-stream" };

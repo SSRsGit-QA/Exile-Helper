@@ -1,5 +1,6 @@
-/* 유배자 길잡이 오버레이 — 반투명 창 */
-:root { --ov-alpha: .85; --gold: #d6a85a; --gold-2: #f0c97c; --text: #ece3d2; --muted: #a39885; --line: rgba(214, 168, 90, .35); --green: #7fbf7a; --red: #e0705f; }
+/* 유배자 길잡이 오버레이 — 반투명 창
+   배치: 위(진행표 · 시간) / 가운데(왼쪽 단계 목록 · 오른쪽 맵 레이아웃) / 아래(조작) */
+:root { --ov-alpha: .85; --gold: #d6a85a; --gold-2: #f0c97c; --text: #ece3d2; --muted: #a39885; --line: rgba(214, 168, 90, .35); --green: #7fbf7a; --red: #e0705f; --blue: #7fb0e0; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
 body { font: 13px/1.5 "Malgun Gothic", "맑은 고딕", system-ui, sans-serif; color: var(--text); user-select: none; }
@@ -14,45 +15,123 @@ body { font: 13px/1.5 "Malgun Gothic", "맑은 고딕", system-ui, sans-serif; c
 .ov-btns { display: flex; gap: 4px; align-items: center; }
 .ov-btn { border: 1px solid var(--line); background: rgba(0, 0, 0, .35); color: var(--muted); border-radius: 6px; padding: 2px 8px; font: inherit; font-size: 12px; cursor: pointer; }
 .ov-btn:hover { color: var(--text); border-color: var(--gold); }
+.ov-btn.arm { color: var(--red); border-color: var(--red); }
 .ov-seg { display: flex; border: 1px solid var(--line); border-radius: 99px; overflow: hidden; }
 .ov-seg button { border: 0; background: none; color: var(--muted); font: inherit; font-size: 11.5px; padding: 1px 8px; cursor: pointer; }
 .ov-seg button.on { background: var(--gold); color: #1a1408; font-weight: 700; }
 
-.ov-zone { font-size: 12px; color: var(--muted); border-bottom: 1px solid var(--line); padding-bottom: 4px; }
-.ov-zone strong { color: var(--gold-2); }
+/* ── 위: 진행표 + 시간 ── */
+.ov-top { display: flex; gap: 8px; align-items: stretch; }
+.ov-prog { flex: 1; min-width: 0; background: rgba(0, 0, 0, .3); border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px 6px; }
+.ov-prog-row { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
+.ov-prog-row span:last-child { color: var(--gold-2); font-weight: 700; }
+.ov-bar { height: 4px; border-radius: 99px; background: rgba(255, 255, 255, .08); margin: 3px 0 5px; overflow: hidden; }
+.ov-bar i { display: block; height: 100%; background: var(--gold); border-radius: 99px; width: 0; }
+.ov-acts { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.ov-act { flex: 0 0 auto; min-width: 48px; border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; background: rgba(0, 0, 0, .35); cursor: pointer; text-align: center; font: inherit; color: var(--text); }
+.ov-act b { display: block; font-size: 11.5px; }
+.ov-act small { display: block; font-size: 10px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.ov-act.done small { color: var(--green); }
+.ov-act.cur { border-color: var(--gold); background: rgba(214, 168, 90, .16); }
+.ov-act.cur small { color: var(--gold-2); }
+.ov-act.view { outline: 2px solid var(--blue); outline-offset: -1px; }
 
-.ov-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
-.ov-step { border-radius: 6px; padding: 4px 6px; cursor: pointer; opacity: .7; }
-.ov-step.cur { opacity: 1; background: rgba(214, 168, 90, .14); border-left: 3px solid var(--gold); }
+.ov-timer { flex: 0 0 auto; min-width: 118px; background: rgba(0, 0, 0, .3); border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; display: flex; flex-direction: column; justify-content: center; }
+.ov-t-row { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.ov-t-k { font-size: 11px; color: var(--muted); }
+.ov-t-v { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 15px; }
+.ov-t-row.total .ov-t-v { color: var(--gold-2); font-size: 20px; }
+.ov-timer.paused .ov-t-v { opacity: .55; }
+.ov-timer.finished .ov-t-row.total .ov-t-v { color: var(--green); }
+.ov-t-btns { display: flex; gap: 4px; margin-top: 3px; }
+.ov-t-btns .ov-btn { flex: 1; padding: 0 6px; font-size: 11px; white-space: nowrap; }
+.ov-t-btns #ov-t-go { flex: 2; }
+
+/* ── 가운데: 왼쪽 단계 목록 + 오른쪽 맵 ── */
+.ov-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(200px, 1fr) minmax(200px, 1.15fr); gap: 8px; }
+.ov-left { min-height: 0; display: flex; flex-direction: column; gap: 4px; background: rgba(0, 0, 0, .25); border: 1px solid var(--line); border-radius: 8px; padding: 6px; }
+.ov-zone { font-size: 11.5px; color: var(--muted); border-bottom: 1px solid var(--line); padding-bottom: 3px; }
+.ov-zone strong { color: var(--gold-2); }
+/* 지역 레벨 (내 레벨과 비교한 색) — 마우스를 올리면 설명 */
+.ov-zone { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.ov-lv { position: relative; margin-left: auto; font-size: 11px; font-weight: 700; border-radius: 99px; padding: 0 8px; border: 1px solid; cursor: help; }
+.ov-lv.good { color: #8fd18a; border-color: rgba(127, 191, 122, .6); background: rgba(127, 191, 122, .14); }
+.ov-lv.ok { color: #e8c76a; border-color: rgba(232, 199, 106, .55); background: rgba(232, 199, 106, .12); }
+.ov-lv.bad { color: #f08a78; border-color: rgba(224, 112, 95, .7); background: rgba(224, 112, 95, .16); }
+.ov-lv.unk, .ov-lv.town { color: var(--muted); border-color: var(--line); background: rgba(0, 0, 0, .3); }
+.ov-lv:hover::after { content: attr(data-tip); position: absolute; top: calc(100% + 4px); right: 0; z-index: 20; width: max-content; max-width: 260px; white-space: pre-line;
+  font-weight: 400; font-size: 11.5px; line-height: 1.45; color: var(--text); background: rgba(12, 10, 8, .97); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; pointer-events: none; }
+
+.ov-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; overflow-y: auto; min-height: 0; flex: 1; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.ov-step { border-radius: 6px; padding: 3px 6px; cursor: pointer; border-left: 3px solid transparent; }
+.ov-step.past { opacity: .4; }
+.ov-step.next { opacity: .8; }
+.ov-step.cur { background: rgba(214, 168, 90, .14); border-left-color: var(--gold); }
 .ov-step-head { display: flex; gap: 6px; align-items: baseline; }
 .ov-step-n { flex: 0 0 auto; font-size: 11px; color: var(--muted); min-width: 1.4em; }
+.ov-step.past .ov-step-n::before { content: "✓"; color: var(--green); }
+.ov-step.past .ov-step-n span { display: none; }
 .ov-step-zone { font-weight: 700; }
+.ov-step.cur .ov-step-zone { color: var(--gold-2); }
+.ov-step.peek { opacity: 1; background: rgba(127, 176, 224, .1); border-left-color: var(--blue); }
 .ov-opt { font-size: 10.5px; color: var(--muted); border: 1px solid var(--line); border-radius: 99px; padding: 0 5px; }
 .ov-step-text { margin: 2px 0 0; font-size: 12.5px; color: #ddd2bf; }
 .ov-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
 .ov-chip { font-size: 11px; border-radius: 4px; padding: 0 6px; background: rgba(0, 0, 0, .4); border: 1px solid var(--line); }
 .ov-chip.sp { color: var(--gold-2); font-weight: 700; }
-.ov-chip.res { color: #7fb0e0; }
+.ov-chip.res { color: var(--blue); }
 .ov-chip.res.bad { color: var(--red); font-weight: 700; }
 .ov-chip.respec { color: #b99ae6; }
 .ov-chip.trial { color: #6fc6b8; }
 .ov-chip.stat, .ov-chip.choice { color: var(--green); }
+/* 길 찾기 · 팁 (지금 단계에만 보여요) */
+.ov-tips { list-style: none; margin: 4px 0 0; padding: 4px 0 0; border-top: 1px dashed var(--line); display: flex; flex-direction: column; gap: 2px; }
+.ov-tip { font-size: 11.5px; color: #cfc4b0; display: flex; gap: 5px; }
+.ov-tip-k { flex: 0 0 auto; font-size: 10px; font-weight: 700; border-radius: 3px; padding: 0 4px; height: fit-content; margin-top: 2px; }
+.ov-tip.find .ov-tip-k { background: rgba(127, 176, 224, .2); color: var(--blue); }
+.ov-tip.tip .ov-tip-k { background: rgba(224, 112, 95, .18); color: #f09080; }
+.ov-tip-t { flex: 1; }
+/* 틀린 팁 표시 */
+.ov-flag { flex: 0 0 auto; align-self: flex-start; border: 1px solid transparent; background: none; color: var(--muted); font: inherit; font-size: 10px; line-height: 1.4; padding: 0 4px; border-radius: 4px; cursor: pointer; opacity: .45; }
+.ov-flag:hover { opacity: 1; border-color: var(--red); color: var(--red); }
+.ov-tip.bad .ov-tip-t { text-decoration: line-through; text-decoration-color: var(--red); opacity: .6; }
+.ov-tip.bad .ov-flag { opacity: 1; color: #fff; background: var(--red); }
+/* 한 줄 메모 */
+.ov-memo { width: 100%; margin-top: 5px; border: 1px solid var(--line); background: rgba(0, 0, 0, .35); color: var(--text); border-radius: 5px; padding: 2px 6px; font: inherit; font-size: 11.5px; user-select: text; }
+.ov-memo:focus { outline: none; border-color: var(--gold); }
+.ov-memo::placeholder { color: var(--muted); opacity: .7; }
+.ov-memo-show { display: none; margin: 4px 0 0; font-size: 11.5px; color: var(--gold-2); }
+.ov-has-note { font-size: 10px; opacity: .8; }
 
-.ov-maps { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 6px; }
+.ov-maps { min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 6px; background: rgba(0, 0, 0, .25); border: 1px solid var(--line); border-radius: 8px; padding: 6px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.ov-map { display: flex; flex-direction: column; min-height: 0; }
 .ov-map-imgs { display: grid; gap: 4px; }
 .ov-map-imgs.n2, .ov-map-imgs.n3, .ov-map-imgs.n4 { grid-template-columns: 1fr 1fr; }
-.ov-map-imgs img { width: 100%; display: block; border-radius: 5px; opacity: .92; }
+.ov-map-imgs img { width: 100%; display: block; border-radius: 5px; opacity: .95; }
+.ov-map-imgs.svg img { background: rgba(0, 0, 0, .35); }
 .ov-map-cap { font-size: 11px; color: var(--muted); text-align: center; margin-top: 2px; }
+.ov-map-none { margin: auto; text-align: center; font-size: 12px; color: var(--muted); padding: 12px; }
 
-.ov-foot { display: flex; flex-direction: column; gap: 4px; border-top: 1px solid var(--line); padding-top: 4px; }
-.ov-nav { display: flex; justify-content: space-between; }
-.ov-opacity { font-size: 11px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
-.ov-opacity input { flex: 1; accent-color: var(--gold); }
-.ov-log { display: flex; flex-wrap: wrap; gap: 4px; }
+.ov-foot { display: flex; flex-direction: column; gap: 3px; border-top: 1px solid var(--line); padding-top: 4px; }
+.ov-nav { display: flex; gap: 8px; }
+.ov-nav .ov-btn { flex: 1; padding: 6px 10px; font-size: 14px; font-weight: 700; color: var(--text); }
+/* 투명도: 위쪽 PoE1/PoE2 버튼 왼쪽에 작게 */
+.ov-opacity { -webkit-app-region: no-drag; font-size: 10.5px; color: var(--muted); display: flex; gap: 4px; align-items: center; margin-right: 4px; }
+.ov-opacity input { width: 64px; height: 12px; margin: 0; accent-color: var(--gold); }
+.ov-log { display: flex; flex-wrap: wrap; gap: 8px; }
 .ov-link { border: 0; background: none; color: var(--muted); font: inherit; font-size: 11px; padding: 0; cursor: pointer; text-decoration: underline dotted; }
 .ov-keys { font-size: 10.5px; color: var(--muted); opacity: .8; }
 
 /* 잠금 중(마우스 통과): 버튼과 설정은 숨기고 내용만 보여 줘요 */
-body.locked .ov-btns button:not(#ov-lock), body.locked .ov-seg, body.locked .ov-opacity, body.locked .ov-log, body.locked .ov-nav { display: none; }
+body.locked .ov-btns button:not(#ov-lock), body.locked .ov-seg, body.locked .ov-opacity, body.locked .ov-foot, body.locked .ov-t-btns { display: none; }
 body.locked .ov-head { -webkit-app-region: no-drag; }
-body.locked .ov-step { cursor: default; }
+body.locked .ov-step, body.locked .ov-act { cursor: default; }
+/* 잠금 중: 입력칸·표시 버튼은 숨기고 적힌 메모와 틀림 표시만 */
+body.locked .ov-memo, body.locked .ov-tip:not(.bad) .ov-flag { display: none; }
+body.locked .ov-memo-show { display: block; }
+
+/* 지역 그림이 하나뿐이면 오른쪽 칸 안에 통째로 들어가게 (스크롤 없이) */
+.ov-maps.single { overflow: hidden; }
+.ov-maps.single .ov-map { flex: 1; min-height: 0; }
+.ov-maps.single .ov-map-imgs.n1 { flex: 1; min-height: 0; display: flex; overflow: hidden; }
+.ov-maps.single .ov-map-imgs.n1 img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }

@@ -3,3 +3,6 @@ dist/
 overlay/node_modules/
 timeless/node_modules/
 timeless/.svelte-kit/
+
+# 개인용(공개 안 함): poe2way 지형 그림 등
+private/

@@ -186,6 +186,13 @@
       const zone = el("div", "zone", s.zone);
       if (s.opt) zone.append(el("span", "badge", "선택"));
       body.append(zone, el("p", "desc", s.text));
+      // 길 찾기 · 팁 (data/tips-poe*.js)
+      const tipRows = [...[].concat(s.find || []).map((t) => ["find", "길", t]), ...(s.tips || []).map((t) => ["tip", "팁", t])];
+      if (tipRows.length) {
+        const ul = el("ul", "tips");
+        tipRows.forEach(([c, k, t]) => { const tli = el("li", c); tli.append(el("span", "tip-k", k), el("span", null, t)); ul.append(tli); });
+        body.append(ul);
+      }
       if (rewards.length) {
         const box = el("div", "rewards");
         rewards.forEach((r) => {

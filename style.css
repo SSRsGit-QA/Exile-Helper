@@ -72,7 +72,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* 액트 탭 */
 .acts { display: flex; gap: 6px; overflow-x: auto; padding: 14px 0 2px; scrollbar-width: thin; }
-.act-tab { flex: 0 0 auto; border: 1px solid var(--line); background: var(--bg-2); border-radius: 8px; padding: 7px 12px; text-align: left; min-width: 74px; }
+.act-tab { flex: 0 0 auto; border: 1px solid var(--line); background: var(--bg-2); border-radius: 8px; padding: 7px 12px; text-align: center; min-width: 74px; }
 .act-tab .t { display: block; font-weight: 700; font-size: 14px; }
 .act-tab .c { display: block; font-size: 12px; color: var(--muted); }
 .act-tab.active { border-color: var(--gold); background: #2b2316; }
@@ -137,6 +137,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .zone { font-weight: 700; font-size: 15px; }
 .badge { display: inline-block; font-size: 11px; font-weight: 500; padding: 1px 7px; border-radius: 99px; margin-left: 6px; vertical-align: 2px; border: 1px solid var(--line); color: var(--muted); }
 .desc { margin: 2px 0 0; color: #cfc4b0; font-size: 14px; }
+/* 길 찾기 · 팁 */
+.tips { list-style: none; margin: 8px 0 0; padding: 7px 0 0; border-top: 1px dashed var(--line); display: flex; flex-direction: column; gap: 4px; }
+.tips li { display: flex; gap: 7px; font-size: 13px; color: #c8bda9; line-height: 1.5; }
+.tip-k { flex: 0 0 auto; font-size: 11px; font-weight: 700; border-radius: 4px; padding: 0 5px; height: fit-content; margin-top: 2px; }
+.tips .find .tip-k { background: rgba(127, 176, 224, .18); color: #8fbbe6; }
+.tips .tip .tip-k { background: rgba(224, 112, 95, .16); color: #f09080; }
+.step.done .tips { display: none; }
 .rewards { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .chip { font-size: 12.5px; padding: 3px 9px; border-radius: 6px; background: var(--card-2); border: 1px solid var(--line); line-height: 1.45; }
 .chip.sp { color: var(--gold-2); border-color: #6b5530; background: #2b2213; font-weight: 700; }

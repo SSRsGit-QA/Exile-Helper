@@ -11,4 +11,6 @@ contextBridge.exposeInMainWorld("overlay", {
   onArea: (fn) => ipcRenderer.on("area", (_e, a) => fn(a)),
   onLock: (fn) => ipcRenderer.on("lock", (_e, v) => fn(v)),
   onStep: (fn) => ipcRenderer.on("step", (_e, d) => fn(d)),
+  onTimer: (fn) => ipcRenderer.on("timer", () => fn()),
+  onLevel: (fn) => ipcRenderer.on("level", (_e, a) => fn(a)),
 });

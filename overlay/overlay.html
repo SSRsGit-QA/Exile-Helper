@@ -12,6 +12,7 @@
     <header class="ov-head">
       <div class="ov-title"><span class="ov-mark">◆</span> <span id="ov-act"></span></div>
       <div class="ov-btns">
+        <label class="ov-opacity" title="투명도">투명도 <input type="range" id="ov-opacity" min="0.3" max="1" step="0.05"></label>
         <div class="ov-seg" id="ov-game">
           <button type="button" data-game="poe1">PoE1</button>
           <button type="button" data-game="poe2">PoE2</button>
@@ -22,25 +23,50 @@
       </div>
     </header>
 
-    <div class="ov-zone" id="ov-zone"></div>
-    <ol class="ov-steps" id="ov-steps"></ol>
-    <div class="ov-maps" id="ov-maps"></div>
+    <!-- 위: 진행표 + 시간 -->
+    <section class="ov-top">
+      <div class="ov-prog">
+        <div class="ov-prog-row"><span>전체 진행률</span><span id="ov-prog-n"></span></div>
+        <div class="ov-bar"><i id="ov-bar"></i></div>
+        <div class="ov-acts" id="ov-acts"></div>
+      </div>
+      <div class="ov-timer" id="ov-timer">
+        <div class="ov-t-row total"><span class="ov-t-k">전체 시간</span><span class="ov-t-v" id="ov-t-all">0:00</span></div>
+        <div class="ov-t-btns">
+          <button type="button" class="ov-btn" id="ov-t-go" title="시작/멈춤 (Alt+Shift+T)">▶ 시작</button>
+          <button type="button" class="ov-btn" id="ov-t-reset" title="두 번 누르면 시간 기록을 지워요">↺</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 가운데: 왼쪽 단계 목록, 오른쪽 맵 레이아웃 -->
+    <section class="ov-body">
+      <div class="ov-left">
+        <div class="ov-zone" id="ov-zone"></div>
+        <ol class="ov-steps" id="ov-steps"></ol>
+      </div>
+      <div class="ov-maps" id="ov-maps"></div>
+    </section>
 
     <footer class="ov-foot">
       <div class="ov-nav">
         <button type="button" class="ov-btn" id="ov-prev">◀ 이전</button>
         <button type="button" class="ov-btn" id="ov-next">다음 ▶</button>
       </div>
-      <label class="ov-opacity">투명도 <input type="range" id="ov-opacity" min="0.3" max="1" step="0.05"></label>
       <div class="ov-log" id="ov-log"></div>
-      <div class="ov-keys">Alt+Shift+L 잠금 · Alt+Shift+←/→ 단계 · Alt+Shift+O 숨기기</div>
+      <div class="ov-keys">Alt+Shift+L 잠금 · Alt+Shift+←/→ 단계 · Alt+Shift+T 시간 시작/멈춤 · Alt+Shift+O 숨기기</div>
     </footer>
   </div>
 
   <script src="../data/poe1.js"></script>
   <script src="../data/poe2.js"></script>
+  <script src="../data/tips-poe1.js"></script>
+  <script src="../data/tips-poe2.js"></script>
   <script src="../data/layouts-poe1.js"></script>
   <script src="../data/areas-poe1.js"></script>
+  <script src="../data/maplinks-poe2.js"></script>
+  <!-- 개인용 PoE2 지형 그림 목록 (scripts/fetch-poe2way-maps.mjs 로 받아요. 없으면 그림 없이 동작) -->
+  <script src="../private/poe2way-maps/index.js"></script>
   <script src="overlay.js"></script>
 </body>
 </html>
