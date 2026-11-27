@@ -1,4 +1,4 @@
-/* 유배자 길잡이 오버레이 — 반투명 창
+/* 유배자 도우미 오버레이 — 반투명 창
    배치: 위(진행표 · 시간) / 가운데(왼쪽 단계 목록 · 오른쪽 맵 레이아웃) / 아래(조작) */
 :root { --ov-alpha: .85; --gold: #d6a85a; --gold-2: #f0c97c; --text: #ece3d2; --muted: #a39885; --line: rgba(214, 168, 90, .35); --green: #7fbf7a; --red: #e0705f; --blue: #7fb0e0; }
 * { box-sizing: border-box; }

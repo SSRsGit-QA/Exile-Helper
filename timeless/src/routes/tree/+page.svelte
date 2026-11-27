@@ -841,7 +841,7 @@
   {/if}
 
   <div class="text-orange-500 absolute bottom-0 right-0 m-2">
-    <a href="../" class="mr-3">← 유배자 길잡이</a>
+    <a href="../" class="mr-3">← 유배자 도우미</a>
     <a href="https://github.com/Vilsol/timeless-jewels" target="_blank" rel="noopener">원본: vilsol/timeless-jewels (GPL-3.0)</a> · <a href="https://github.com/Vilsol/timeless-jewels/blob/master/LICENSE" target="_blank" rel="noopener">라이선스</a>
   </div>
 </SkillTree>

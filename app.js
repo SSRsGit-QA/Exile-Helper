@@ -1,4 +1,4 @@
-// 유배자 길잡이 — 화면을 그리는 코드
+// 유배자 도우미 — 화면을 그리는 코드
 (function () {
   const GAMES = { poe1: window.GUIDE_POE1, poe2: window.GUIDE_POE2 };
   const KEY = "poe-guide:v1";
@@ -56,7 +56,7 @@
     $("game-title").textContent = g().name + " 액트 가이드";
     $("game-note").textContent = g().note;
     $("market-title").textContent = g().name + " 시세 분석";
-    document.title = `유배자 길잡이 · ${g().short} ${menu}`;
+    document.title = `유배자 도우미 · ${g().short} ${menu}`;
   }
 
   function actProgress(act) {

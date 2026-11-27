@@ -13,7 +13,7 @@ export const inverseTranslations: Record<string, Translation> = {};
 
 export const passiveToTree: Record<number, number> = {};
 
-// 유배자 길잡이 한글판: 한글 패시브 이름·효과와 한글 효과 문구 (static/ko/jewel-ko.json, scripts/build-jewel-ko.mjs 가 만듦)
+// 유배자 도우미 한글판: 한글 패시브 이름·효과와 한글 효과 문구 (static/ko/jewel-ko.json, scripts/build-jewel-ko.mjs 가 만듦)
 export interface KoData {
   tree: Record<string, { n: string; s: string[] }>;
   descriptors: Translation[];

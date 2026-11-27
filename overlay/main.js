@@ -1,11 +1,11 @@
-// 유배자 길잡이 오버레이 — 앱 본체 (창 만들기, 단축키, 게임 기록 파일 지켜보기)
+// 유배자 도우미 오버레이 — 앱 본체 (창 만들기, 단축키, 게임 기록 파일 지켜보기)
 // 실행: overlay 폴더에서 npm start  (설치 파일 만들기: npm run dist → dist/exile-guide-overlay-setup.exe)
 const { app, BrowserWindow, globalShortcut, ipcMain, dialog, screen } = require("electron");
 const fs = require("node:fs");
 const path = require("node:path");
 
 // 설치판과 개발판(웹의 "오버레이 띄우기")이 같은 설정 폴더를 쓰도록 이름을 고정해요
-// (앱 이름이 한글 "유배자 길잡이 오버레이"여도 설정은 예전 폴더 그대로)
+// (앱 이름이 한글 "유배자 도우미 오버레이"여도 설정은 예전 폴더 그대로)
 app.setPath("userData", path.join(app.getPath("appData"), "exile-guide-overlay"));
 
 // ───────── 설정 저장 (C:\Users\<이름>\AppData\Roaming\exile-guide-overlay\config.json) ─────────
@@ -116,7 +116,7 @@ function createWindow() {
     ...b,
     minWidth: 520, minHeight: 300,
     transparent: true, frame: false, hasShadow: false, resizable: true,
-    alwaysOnTop: true, skipTaskbar: false, title: "유배자 길잡이 오버레이",
+    alwaysOnTop: true, skipTaskbar: false, title: "유배자 도우미 오버레이",
     icon: path.join(__dirname, "icon.png"), // 작업 표시줄 아이콘 (임시: 바알 오브)
     backgroundColor: "#00000000",
     webPreferences: {

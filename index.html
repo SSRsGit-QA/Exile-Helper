@@ -6,7 +6,7 @@
   <!-- 보안: 이 사이트 안의 파일 말고는 어떤 코드·자료도 불러오지 못하게 막아요 (광고를 넣을 때는 광고 주소를 여기에 추가해야 해요) -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <title>유배자 길잡이</title>
+  <title>유배자 도우미</title>
   <meta name="description" content="패스 오브 엑자일 1·2 액트 진행 체크리스트와 영구 보상 트래커, 시세 분석">
   <link rel="icon" type="image/png" href="assets/icons/vaal-orb.png">
   <link rel="stylesheet" href="fonts/fonts.css">
@@ -17,7 +17,12 @@
     <div class="wrap top-inner">
       <div class="brand">
         <img class="brand-mark" src="assets/icons/vaal-orb.png" alt="" width="26" height="26">
-        <span class="brand-name">유배자 길잡이</span>
+        <span class="brand-name">유배자 도우미</span>
+        <!-- 게임 선택: 로고 바로 옆 -->
+        <div class="seg seg-game" id="game-switch" role="tablist" aria-label="게임 선택">
+          <button type="button" role="tab" data-game="poe1">PoE 1</button>
+          <button type="button" role="tab" data-game="poe2">PoE 2</button>
+        </div>
       </div>
       <div class="switches">
         <div class="seg" id="view-switch" role="tablist" aria-label="메뉴 선택">
@@ -26,10 +31,6 @@
           <button type="button" role="tab" data-view="regex"><img class="tab-ico" src="assets/icons/tab-regex.png" alt="">정규식</button>
           <!-- 무궁한 주얼 계산기는 별도 페이지예요 (PoE1 전용, vilsol/timeless-jewels 한글판, GPL-3.0) -->
           <a class="seg-link" href="jewel/tree" title="PoE1 무궁한 주얼 계산기 (한글판)"><img class="tab-ico" src="assets/icons/tab-jewel.png" alt="">무궁한 주얼</a>
-        </div>
-        <div class="seg" id="game-switch" role="tablist" aria-label="게임 선택">
-          <button type="button" role="tab" data-game="poe1">PoE 1</button>
-          <button type="button" role="tab" data-game="poe2">PoE 2</button>
         </div>
       </div>
     </div>

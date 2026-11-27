@@ -36,7 +36,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* 상단 */
 .top { position: sticky; top: 0; z-index: 10; background: rgba(15, 13, 11, .92); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
 .top-inner { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 58px; }
-.brand { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.seg-game { margin-left: 8px; }
 .brand-mark { width: 26px; height: 26px; display: block; } /* 대표 아이콘 (임시: 바알 오브) */
 .brand-name { font-family: "Gowun Batang", serif; font-size: 20px; color: var(--gold-2); white-space: nowrap; }
 .switches { display: flex; gap: 8px; align-items: center; }
@@ -322,7 +323,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 @media (max-width: 640px) {
   .top-inner { flex-wrap: wrap; height: auto; padding-top: 10px; padding-bottom: 10px; row-gap: 8px; }
-  .switches { width: 100%; justify-content: space-between; }
+  /* 1줄: 로고 + 게임 선택, 2줄: 메뉴 탭(가로 꽉 차게) */
+  .brand { width: 100%; }
+  .seg-game { margin-left: auto; }
+  .switches { width: 100%; }
+  #view-switch { width: 100%; }
+  #view-switch button, #view-switch .seg-link { flex: 1 1 auto; justify-content: center; }
   .tracker { top: 0; }
 }
 @media (max-width: 480px) {
