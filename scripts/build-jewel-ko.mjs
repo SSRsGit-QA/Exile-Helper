@@ -3,12 +3,14 @@
 //  - 효과 문구(한글): RePoE Korean/stat_translations.min.json, passive_skill.min.json, passive_skill_aura.min.json
 //      (raw/repoe/st_ko.json, st_ko_passive_skill.json, st_ko_passive_skill_aura.json)
 //  - 계산기 원본이 쓰는 영어 문구 목록(어떤 능력치가 필요한지): raw/tj/src/data/embedded/*.json.gz (vilsol/timeless-jewels)
+//  - 무궁한 주얼 전용 패시브 이름(영어·한글): 게임 데이터 AlternatePassiveSkills 표 (raw/gamedata/poe1, node scripts/fetch-gamedata.mjs)
 //
 // 실행: node scripts/build-jewel-ko.mjs
 import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
 import { fileURLToPath } from "node:url";
+import { tablePairs } from "./lib/names-poe1.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const RAW = path.join(ROOT, "raw");
@@ -86,27 +88,22 @@ for (const [hash, p] of Object.entries(treeKo)) {
 
 // ───────── 3) 무궁한 주얼이 바꿔 놓는 패시브 이름 (영어 → 한글) ─────────
 //  ① 영어·한글 패시브 트리에서 같은 패시브의 이름끼리 (예: "Fire Damage" → "화염 피해")
-//  ② poedb 검색 목록에서 (예: "Divine Flesh" → "신성한 육체")
+//  ② 게임 데이터 AlternatePassiveSkills 표에서 (예: "Divine Flesh" → "신성한 육체")
 const treeEn = readGz("SkillTree.json.gz").nodes;
 const altNames = {};
 for (const [hash, n] of Object.entries(treeEn)) {
   const k = treeKo[hash];
   if (n.name && k?.name && n.name !== k.name && !altNames[n.name]) altNames[n.name] = k.name;
 }
-try {
-  const us = readJson("poedb/autocomplete_us.json"), kr = readJson("poedb/autocomplete_kr.json");
-  const slugKo = new Map(kr.map((x) => [x.value, x.label.trim()]));
+{
+  const pairs = tablePairs("poe1", "AlternatePassiveSkills", "Name");
+  if (!pairs.size) console.warn("raw/gamedata/poe1 게임 데이터가 없어 일부 이름은 영어로 남아요 (node scripts/fetch-gamedata.mjs)");
   const altSkills = readGz("alternate_passive_skills.json.gz");
   const wanted = new Set(altSkills.map((a) => a.Name).filter(Boolean));
-  for (const x of us) {
-    const en = x.label.trim();
-    if (!wanted.has(en) || altNames[en]) continue;
-    const k = slugKo.get(x.value);
-    if (k && k !== en) altNames[en] = k;
-  }
+  for (const en of wanted) if (!altNames[en] && pairs.get(en)) altNames[en] = pairs.get(en);
   const miss = [...wanted].filter((n) => !altNames[n]);
   console.log(`무궁한 주얼 패시브 이름 ${wanted.size}개 중 한글 ${wanted.size - miss.length}개` + (miss.length ? ` (영어로 남는 것 예: ${miss.slice(0, 5).join(", ")})` : ""));
-} catch { console.warn("raw/poedb 이름 목록이 없어 일부 이름은 영어로 남아요"); }
+}
 
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
 fs.writeFileSync(OUT, JSON.stringify({ tree, altNames, descriptors: used.map(({ ids, list }) => ({ ids, list: list.map(({ format, ...rest }) => rest) })) }));

@@ -8,6 +8,7 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>유배자 길잡이</title>
   <meta name="description" content="패스 오브 엑자일 1·2 액트 진행 체크리스트와 영구 보상 트래커, 시세 분석">
+  <link rel="icon" type="image/png" href="assets/icons/vaal-orb.png">
   <link rel="stylesheet" href="fonts/fonts.css">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -15,16 +16,16 @@
   <header class="top">
     <div class="wrap top-inner">
       <div class="brand">
-        <span class="brand-mark" aria-hidden="true">◆</span>
+        <img class="brand-mark" src="assets/icons/vaal-orb.png" alt="" width="26" height="26">
         <span class="brand-name">유배자 길잡이</span>
       </div>
       <div class="switches">
         <div class="seg" id="view-switch" role="tablist" aria-label="메뉴 선택">
-          <button type="button" role="tab" data-view="guide">액트 가이드</button>
-          <button type="button" role="tab" data-view="market">시세 분석</button>
-          <button type="button" role="tab" data-view="regex">정규식</button>
+          <button type="button" role="tab" data-view="guide"><img class="tab-ico" src="assets/icons/tab-guide.png" alt="">액트 가이드</button>
+          <button type="button" role="tab" data-view="market"><img class="tab-ico" src="assets/icons/tab-market.png" alt="">시세 분석</button>
+          <button type="button" role="tab" data-view="regex"><img class="tab-ico" src="assets/icons/tab-regex.png" alt="">정규식</button>
           <!-- 무궁한 주얼 계산기는 별도 페이지예요 (PoE1 전용, vilsol/timeless-jewels 한글판, GPL-3.0) -->
-          <a class="seg-link" href="jewel/tree" title="PoE1 무궁한 주얼 계산기 (한글판)">무궁한 주얼</a>
+          <a class="seg-link" href="jewel/tree" title="PoE1 무궁한 주얼 계산기 (한글판)"><img class="tab-ico" src="assets/icons/tab-jewel.png" alt="">무궁한 주얼</a>
         </div>
         <div class="seg" id="game-switch" role="tablist" aria-label="게임 선택">
           <button type="button" role="tab" data-game="poe1">PoE 1</button>
@@ -44,6 +45,9 @@
           <button type="button" class="ghost ov-launch" id="ov-launch" hidden title="게임 위에 반투명 액트 가이드 창을 띄워요">
             <span class="ov-launch-ico" aria-hidden="true">▣</span> 오버레이 띄우기
           </button>
+          <a class="ghost ov-download" id="ov-download" hidden title="게임 위에 띄우는 액트 가이드 창(윈도우용)을 설치해요">
+            <span aria-hidden="true">⤓</span> 오버레이 받기
+          </a>
         </div>
         <p id="game-note"></p>
       </section>
@@ -214,8 +218,9 @@
   </main>
 
   <footer class="wrap foot">
-    <p>시세 기록은 <a href="https://poe.ninja/poe1/data" target="_blank" rel="noopener">poe.ninja</a> 공개 데이터를 분석했어요. 지역·퀘스트·아이템의 한글 이름과 보상 수치는 <a href="https://poedb.tw/kr/" target="_blank" rel="noopener">poedb.tw</a> · <a href="https://poe2db.tw/kr/" target="_blank" rel="noopener">poe2db.tw</a> 한국어 데이터를 참고했어요. 정규식 생성기의 PoE1 옵션 문구는 <a href="https://repoe-fork.github.io/" target="_blank" rel="noopener">RePoE</a> 게임 데이터를 썼어요. PoE1 지역 레이아웃 그림은 Engineering Eternity(Treb)의 작업물이에요. 무궁한 주얼 계산기는 <a href="https://github.com/Vilsol/timeless-jewels" target="_blank" rel="noopener noreferrer">vilsol/timeless-jewels</a>(GPL-3.0)의 한글판이에요. PoE2 지역 지도는 <a href="https://www.poe2way.com/maps" target="_blank" rel="noopener noreferrer">POE2WAY</a>의 지도 페이지로 연결해요. 액트 가이드의 길 찾기·팁은 <a href="https://mobalytics.gg/poe-2/guides/campaign-layout-act-1" target="_blank" rel="noopener noreferrer">Mobalytics 캠페인 가이드</a>(Campaign Codex 레이아웃 분석 등)를 참고해 우리말로 정리했어요.</p>
-    <p>이 사이트의 자료도 같은 조건으로 자유롭게 쓸 수 있어요: 액트 가이드 자료, 한글 아이템 이름, 정규식 생성기의 PoE2 옵션 문구는 poedb·poe2db를 따라 <a href="https://creativecommons.org/licenses/by-nc-sa/3.0/deed.ko" target="_blank" rel="noopener">CC BY-NC-SA 3.0</a>(비영리), PoE1 시세 분석 자료는 poe.ninja를 따라 <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ko" target="_blank" rel="noopener">CC BY-SA 4.0</a>이에요. PoE2 시세 분석은 poe.ninja의 리그별 시세 기록을 정리한 거예요. 이 사이트는 광고나 유료 기능 없이 비영리로 운영돼요.</p>
+    <p>시세 기록은 <a href="https://poe.ninja/poe1/data" target="_blank" rel="noopener">poe.ninja</a> 공개 데이터를 분석했어요. 아이템·지역·옵션의 한글 이름과 문구는 Grinding Gear Games의 게임 데이터(일부는 <a href="https://repoe-fork.github.io/" target="_blank" rel="noopener">RePoE</a> 추출본)를 그대로 썼어요. 퀘스트 보상 같은 사실 정보는 <a href="https://poedb.tw/kr/" target="_blank" rel="noopener">poedb.tw</a> · <a href="https://poe2db.tw/kr/" target="_blank" rel="noopener">poe2db.tw</a>를 참고해 직접 정리했어요. PoE1 지역 레이아웃 그림은 Engineering Eternity(Treb)의 작업물이에요. 무궁한 주얼 계산기는 <a href="https://github.com/Vilsol/timeless-jewels" target="_blank" rel="noopener noreferrer">vilsol/timeless-jewels</a>(GPL-3.0)의 한글판이에요. PoE2 지역 지도는 <a href="https://www.poe2way.com/maps" target="_blank" rel="noopener noreferrer">POE2WAY</a>의 지도 페이지로 연결해요. 액트 가이드의 길 찾기·팁은 <a href="https://mobalytics.gg/poe-2/guides/campaign-layout-act-1" target="_blank" rel="noopener noreferrer">Mobalytics 캠페인 가이드</a>(Campaign Codex 레이아웃 분석 등)를 참고해 우리말로 정리했어요.</p>
+    <p>PoE1 시세 분석 자료는 poe.ninja를 따라 <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ko" target="_blank" rel="noopener">CC BY-SA 4.0</a>으로 자유롭게 쓸 수 있어요. PoE2 시세 분석은 poe.ninja의 리그별 시세 기록을 정리한 거예요. 지금은 광고나 유료 기능 없이 운영돼요. · <a href="privacy.html">개인정보 처리방침</a></p>
+    <div class="ad-slot" data-slot="footer" hidden></div>
     <p>Path of Exile 및 관련 이름·이미지는 Grinding Gear Games의 자산이에요. This product isn't affiliated with or endorsed by Grinding Gear Games in any way.</p>
   </footer>
 
@@ -230,6 +235,8 @@
   <script src="data/live-poe1.js"></script>
   <script src="data/regex-data.js"></script>
   <script src="regex.js"></script>
+  <script src="data/site-config.js"></script>
+  <script src="data/ads-config.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

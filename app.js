@@ -364,7 +364,7 @@
         ? `"거래가 뜸한 아이템"은 poe.ninja 기록 중 신뢰도가 높은 날(매물이 충분했던 날)이 ${Math.round(LIQ_MIN * 100)}% 미만인 아이템이에요. PoE1 지난 시즌 기록에는 실제 거래량이 없어서 이 값으로 대신 판단해요.`
         : `"거래가 뜸한 아이템"은 기록이 있는 날 중 실제 거래가 있었던 날(고유 아이템은 매물 5개 이상)이 ${Math.round(LIQ_MIN * 100)}% 미만인 아이템이에요.`,
       ...(poe1 ? [] : ["고유 아이템은 0.5 리그 초반(약 60일) 기록이 poe.ninja에 남아 있지 않아서, 시즌 초반 목록에는 주로 화폐류가 나와요."]),
-      `아이템 이름과 색상은 ${poe1 ? "poedb.tw" : "poe2db.tw"}의 한국어 데이터를 따랐어요. 한글 이름을 찾지 못한 아이템은 영어로 보여 줘요.`,
+      `한글 이름은 게임 데이터를 따랐어요. 한글 이름을 찾지 못한 아이템은 영어로 보여 줘요.`,
       "거래 수수료, 실제로 팔리는 데 걸리는 시간은 계산에 넣지 않았어요.",
     ];
   }
@@ -507,12 +507,21 @@
   // ───────── 오버레이 띄우기 버튼 (내 컴퓨터 서버로 볼 때만) ─────────
   // 웹페이지는 컴퓨터의 프로그램을 직접 켤 수 없어서, 내 컴퓨터 서버(serve.mjs)에게 부탁해요.
   // 인터넷에 공개된 사이트에서는 이 주소가 없어서 버튼이 나타나지 않아요.
+  // "오버레이 받기" 버튼: 공개 사이트는 data/site-config.js 의 주소(GitHub Releases), 내 컴퓨터는 직접 만든 설치 파일
+  const dl = $("ov-download");
+  const showDownload = (href) => { dl.href = href; dl.hidden = false; };
+  const cfgUrl = (window.SITE_CONFIG || {}).overlayDownload;
+  if (cfgUrl) showDownload(cfgUrl);
   (async () => {
     const btn = $("ov-launch");
+    let st;
     try {
       const r = await fetch("api/overlay", { cache: "no-store" });
-      if (!r.ok || !(await r.json()).available) return;
+      if (!r.ok) return;
+      st = await r.json();
     } catch { return; }
+    if (!cfgUrl && st.installer) showDownload("download/overlay");
+    if (!st.available) return;
     btn.hidden = false;
     const label = btn.innerHTML;
     btn.addEventListener("click", async () => {
@@ -583,4 +592,31 @@
   $("next-act").addEventListener("click", () => move(1));
 
   render();
+
+  // ───────── 광고 (data/ads-config.js 에서 켜기 전에는 아무것도 하지 않아요) ─────────
+  (function ads() {
+    const A = window.ADS_CONFIG;
+    if (!A || !A.enabled) return;
+    const small = window.matchMedia("(max-width: 760px)").matches;
+    let any = false;
+    for (const s of A.slots || []) {
+      const box = document.querySelector(`.ad-slot[data-slot="${s.slot}"]`);
+      const u = small && s.mobile ? s.mobile : s;
+      if (!box || !u.unit) continue;
+      const ins = document.createElement("ins");
+      ins.className = "kakao_ad_area";
+      ins.style.display = "none"; // 애드핏 안내서 방식 (광고가 준비되면 애드핏이 보이게 바꿔요)
+      ins.dataset.adUnit = u.unit;
+      ins.dataset.adWidth = String(u.width);
+      ins.dataset.adHeight = String(u.height);
+      box.append(ins);
+      box.hidden = false;
+      any = true;
+    }
+    if (!any) return;
+    const sc = document.createElement("script");
+    sc.async = true;
+    sc.src = A.script;
+    document.body.append(sc);
+  })();
 })();

@@ -11,7 +11,7 @@ body { font: 13px/1.5 "Malgun Gothic", "맑은 고딕", system-ui, sans-serif; c
 .ov-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; -webkit-app-region: drag; }
 .ov-head button, .ov-seg { -webkit-app-region: no-drag; }
 .ov-title { font-weight: 700; color: var(--gold-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ov-mark { color: var(--gold); font-size: 11px; }
+.ov-mark { width: 18px; height: 18px; vertical-align: -4px; }
 .ov-btns { display: flex; gap: 4px; align-items: center; }
 .ov-btn { border: 1px solid var(--line); background: rgba(0, 0, 0, .35); color: var(--muted); border-radius: 6px; padding: 2px 8px; font: inherit; font-size: 12px; cursor: pointer; }
 .ov-btn:hover { color: var(--text); border-color: var(--gold); }

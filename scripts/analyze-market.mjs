@@ -5,11 +5,12 @@
 // 실행: node --max-old-space-size=8192 scripts/analyze-market.mjs
 // 준비물 (raw 폴더는 용량이 커서 저장소에 올리지 않습니다)
 //  - raw/<시즌>/<시즌>.currency.csv, <시즌>.items.csv  : https://poe.ninja/poe1/data 의 시즌 zip
-//  - raw/poedb/autocomplete_us.json, autocomplete_kr.json : poedb.tw 검색용 이름 목록 (한글 이름·색상 분류)
+//  - raw/repoe/*.json : 게임 데이터 추출본(RePoE) 영어·한글 아이템 이름 (node scripts/fetch-repoe.mjs)
 import fs from "node:fs";
 import path from "node:path";
 import readline from "node:readline";
 import { fileURLToPath } from "node:url";
+import { poe1KoNames } from "./lib/names-poe1.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const RAW = path.join(ROOT, "raw");
@@ -46,7 +47,7 @@ const TYPE_KO = {
   UniqueTincture: "고유 팅크", SkillGem: "스킬 젬", ClusterJewel: "군 주얼",
 };
 
-// 화면 색상 분류 (poedb·게임 공식 색상): unique, currency, gem, card, normal, rare
+// 화면 색상 분류 (게임 공식 색상): unique, currency, gem, card, normal, rare
 function colorOf(type) {
   if (type.startsWith("Unique")) return "unique";
   if (type === "SkillGem") return "gem";
@@ -56,28 +57,13 @@ function colorOf(type) {
   return "currency";
 }
 
-// ───────── 한글 이름 (poedb 검색 목록: 영어/한글 목록을 같은 주소(slug)로 연결) ─────────
-const PREFER = { unique: "UniqueItem", gem: "gemitem", card: "divination", currency: "item_currency" };
+// ───────── 한글 이름 (게임 데이터 추출본 RePoE) ─────────
 const ko = (() => {
   try {
-    const us = JSON.parse(fs.readFileSync(path.join(RAW, "poedb", "autocomplete_us.json"), "utf8"));
-    const kr = JSON.parse(fs.readFileSync(path.join(RAW, "poedb", "autocomplete_kr.json"), "utf8"));
-    const slugKo = new Map(kr.map((x) => [x.value, x.label.trim()]));
-    const byName = new Map(); // 영어 이름 -> [{class, slug}]
-    for (const x of us) {
-      const n = x.label.trim();
-      if (!byName.has(n)) byName.set(n, []);
-      byName.get(n).push({ cls: x.class, slug: x.value });
-    }
-    return (enName, color) => {
-      const list = byName.get(enName);
-      if (!list) return null;
-      const pick = list.find((x) => x.cls === PREFER[color]) || list.find((x) => !x.slug.startsWith("Old_")) || list[0];
-      const k = slugKo.get(pick.slug);
-      return k && k !== enName ? k : null;
-    };
+    const find = poe1KoNames();
+    return (enName, color) => find(enName, color === "unique" ? "unique" : "base");
   } catch {
-    console.warn("raw/poedb 이름 목록이 없어 한글 이름 없이 만듭니다.");
+    console.warn("raw/repoe 이름 자료가 없어 한글 이름 없이 만듭니다. (node scripts/fetch-repoe.mjs)");
     return () => null;
   }
 })();
@@ -199,7 +185,7 @@ for (const base of BASES) {
 
 const out = {
   generated: new Date().toISOString().slice(0, 10),
-  source: "poe.ninja 공개 데이터 (CC BY-SA), 한글 이름: poedb.tw",
+  source: "poe.ninja 공개 데이터 (CC BY-SA), 한글 이름: 게임 데이터(RePoE)",
   leagues: leagues.map((L) => ({ name: L.name, start: L.start })),
   rule: { minPrice: MIN_PRICE, up: UP, minLeagues: MIN_LEAGUES, minHitRate: MIN_HIT_RATE, minMedian: MIN_MEDIAN, maxDay: MAX_DAY, holds: HOLDS, bases: BASES },
   typeKo: TYPE_KO,

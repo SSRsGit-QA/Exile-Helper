@@ -4,10 +4,11 @@
 // PoE1 분석기(analyze-market.mjs)와 같은 방식이고, 결과 파일 모양도 같아요.
 //
 // 실행: node scripts/analyze-market-poe2.mjs
-// 준비물: raw/poe2/<리그>/... (fetch-poe2-history.mjs), raw/poe2db/autocomplete_us.json·autocomplete_kr.json (poe2db 이름 목록)
+// 준비물: raw/poe2/<리그>/... (fetch-poe2-history.mjs), raw/gamedata/poe2 (게임 데이터 영어·한글 이름, node scripts/fetch-gamedata.mjs)
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { poe2KoNames } from "./lib/names-poe2.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const RAW = path.join(ROOT, "raw", "poe2");
@@ -47,23 +48,12 @@ function colorOf(type) {
   return "currency";
 }
 
-// ───────── 한글 이름 (poe2db 검색 목록) ─────────
-const PREFER = { unique: "UniqueItem", gem: "gemitem", currency: "item_currency" };
+// ───────── 한글 이름 (게임 데이터) ─────────
 const ko = (() => {
   try {
-    const us = JSON.parse(fs.readFileSync(path.join(ROOT, "raw", "poe2db", "autocomplete_us.json"), "utf8"));
-    const kr = JSON.parse(fs.readFileSync(path.join(ROOT, "raw", "poe2db", "autocomplete_kr.json"), "utf8"));
-    const slugKo = new Map(kr.map((x) => [x.value, x.label.trim()]));
-    const byName = new Map();
-    for (const x of us) { const n = x.label.trim(); if (!byName.has(n)) byName.set(n, []); byName.get(n).push({ cls: x.class, slug: x.value }); }
-    return (en, color) => {
-      const list = byName.get(en);
-      if (!list) return null;
-      const pick = list.find((x) => x.cls === PREFER[color]) || list[0];
-      const k = slugKo.get(pick.slug);
-      return k && k !== en ? k : null;
-    };
-  } catch { console.warn("raw/poe2db 이름 목록이 없어 한글 이름 없이 만듭니다."); return () => null; }
+    const find = poe2KoNames();
+    return (en, color) => find(en, color === "unique" ? "unique" : "base");
+  } catch { console.warn("raw/gamedata/poe2 게임 데이터가 없어 한글 이름 없이 만듭니다. (node scripts/fetch-gamedata.mjs)"); return () => null; }
 })();
 
 const DAY_MS = 86400000;
@@ -161,7 +151,7 @@ function itemId(k, s) {
   const it = { en: s.name, type: s.type, c: color, liq: round(seen ? active / seen : 0) };
   // "Uncut Skill Gem (Level 20)" 같은 이름은 앞부분만 한글로 바꾸고 레벨을 붙여요
   const lv = s.name.match(/^(.*) \(Level (\d+)\)$/);
-  const lvKo = lv && (ko(lv[1], color) || ko(lv[1] + "s", color)); // poe2db에는 "Uncut Skill Gems"처럼 복수형만 한글이 있어요
+  const lvKo = lv && ko(lv[1], color);
   const kName = lv ? (lvKo ? `${lvKo} (${lv[2]}레벨)` : null) : ko(s.name, color);
   if (kName) it.ko = kName;
   if (s.base) { it.base = s.base; const kb = ko(s.base, "normal"); if (kb) it.baseKo = kb; }
@@ -210,7 +200,7 @@ for (const base of BASES) {
 const out = {
   game: "poe2",
   generated: new Date().toISOString().slice(0, 10),
-  source: "poe.ninja (PoE2 리그별 시세 기록), 한글 이름: poe2db.tw",
+  source: "poe.ninja (PoE2 리그별 시세 기록), 한글 이름: 게임 데이터",
   leagues: leagues.map((L) => ({ name: L.name, ko: L.ko, ver: L.ver, start: L.start })),
   rule: { minPriceDiv: MIN_PRICE_DIV, up: UP, minLeagues: MIN_LEAGUES, minHitRate: MIN_HIT_RATE, minMedian: MIN_MEDIAN, maxDay: MAX_DAY, holds: HOLDS, bases: BASES },
   typeKo: TYPE_KO,

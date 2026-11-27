@@ -1,7 +1,8 @@
 // 정규식 생성기에 쓸 옵션 목록(영어·한글)을 만들어 data/regex-data.js 로 저장합니다.
 //  - PoE1 지도 옵션: RePoE(3.30) 게임 데이터 — raw/repoe/mods.json, st_en.json, st_ko.json
 //      https://repoe-fork.github.io/mods.min.json, stat_translations.min.json, Korean/stat_translations.min.json
-//  - PoE2 경로석·서판 옵션: poe2db.tw 영어(us)·한글(kr) 페이지의 옵션 표 — raw/poe2db/pages/{us,kr}_{Waystones,Tablet}.html
+//  - PoE2 경로석·서판 옵션: RePoE PoE2 옵션 목록(raw/repoe/poe2_mods.json) + 게임의 옵션 문구 파일(영어·한글)
+//      raw/gamedata/poe2/files/data@statdescriptions@*.csd  (node scripts/fetch-gamedata.mjs 로 받아요)
 // 옵션마다 "다른 옵션에는 없는 가장 짧은 글자 조각"을 미리 찾아 둬요. 게임 검색창은 글자 수 제한이 있어서 짧을수록 좋아요.
 //
 // 실행: node scripts/build-regex-data.mjs
@@ -99,50 +100,98 @@ function buildPoe1Maps() {
   return arr;
 }
 
-// ───────── PoE2 경로석·서판 옵션 (poe2db 옵션 표) ─────────
-function parseModTable(file, tableId) {
-  const h = fs.readFileSync(path.join(RAW, "poe2db", "pages", file), "utf8");
-  const start = h.indexOf(`id="${tableId}"`);
-  if (start < 0) throw new Error(`${file}: ${tableId} 표가 없어요`);
-  const body = h.slice(h.indexOf("<tbody", start), h.indexOf("</tbody>", start));
-  return [...body.matchAll(/<tr>([\s\S]*?)<\/tr>/g)].map((r) => {
-    const cells = [...r[1].matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map((c) => c[1]);
-    const desc = (cells[cells.length - 1] || "")
-      .replace(/<span class="ndash">[^<]*<\/span>/g, "-")            // (5—9) 안쪽의 줄표
-      .replace(/<span class=.mod-value.>[^<]*<\/span>/g, "#")        // 수치 → #
-      .split(/<br\s*\/?>/)
-      .map((l) => norm(l.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&#039;/g, "'").replace(/&quot;/g, '"')
-        .replace(/[+-]?\(?\d+(\.\d+)?(-\d+(\.\d+)?)?\)?/g, "#") // 남은 숫자도 #
-        .replace(/#+/g, "#").replace(/(^| )%/g, "$1#%")))
-      // poe2db가 번역 없이 내부 이름으로 보여 주는 줄(예: "map contains powerful map boss [#]")은 게임에 안 보여서 빼요
-      .filter((l) => l && !/\[#\]$/.test(l) && !/^[a-z0-9_ ]+$/.test(l));
-    return { level: cells[0]?.replace(/<[^>]+>/g, "").trim(), gt: cells[1]?.replace(/<[^>]+>/g, "").trim(), lines: desc };
-  });
+// ───────── PoE2 경로석·서판 옵션 (게임 데이터) ─────────
+// 게임의 옵션 문구 파일(.csd)을 읽어요. 모양:
+//   description
+//   	2 stat_a stat_b          ← 이 문구가 다루는 수치들
+//   	2                        ← 영어 문구 수
+//   		1|# # "{0}% increased ..."   ← 수치마다 조건(범위) + 문구
+//   	lang "Korean"
+//   	1
+//   		# "..."
+function parseCsd(file) {
+  const b = fs.readFileSync(path.join(RAW, "gamedata", "poe2", "files", file));
+  const text = b.toString(b[0] === 0xff && b[1] === 0xfe ? "utf16le" : "utf8").replace(/^\uFEFF/, "");
+  const lines = text.split(/\r?\n/);
+  const out = [];
+  for (let i = 0; i < lines.length; i++) {
+    if (!/^description\b/.test(lines[i].trim())) continue;
+    const ids = lines[++i].trim().split(/\s+/).slice(1);
+    const d = { ids, English: [], Korean: [] };
+    let lang = "English";
+    while (i + 1 < lines.length) {
+      let l = lines[i + 1].trim();
+      const lm = l.match(/^lang "([^"]+)"$/);
+      if (lm) { lang = lm[1]; i++; continue; }
+      if (!/^\d+$/.test(l)) break;
+      const n = Number(l); i++;
+      for (let k = 0; k < n; k++) {
+        const row = lines[++i].trim();
+        const m = row.match(/^(.*?)"(.*)"(.*)$/);
+        if (!m) continue;
+        const cond = m[1].trim().split(/\s+/).filter(Boolean);
+        if (lang === "English" || lang === "Korean") d[lang].push({ cond, str: m[2] });
+      }
+    }
+    out.push(d);
+  }
+  return out;
 }
-
-function buildPoe2(fileBase, tableEn, tableKo, noiseEn, noiseKo) {
-  const enRows = parseModTable(`us_${fileBase}.html`, tableEn);
-  const koRows = parseModTable(`kr_${fileBase}.html`, tableKo);
-  if (enRows.length !== koRows.length) throw new Error(`${fileBase}: 영어 ${enRows.length}줄, 한글 ${koRows.length}줄로 개수가 달라요`);
+// 조건 하나 ("#", "1|#", "#|-1", "5", "!0")에 값이 맞는지
+function condOk(c, v) {
+  if (c === "#") return true;
+  if (c.startsWith("!")) return v !== Number(c.slice(1));
+  if (c.includes("|")) { const [lo, hi] = c.split("|"); return (lo === "#" || v >= Number(lo)) && (hi === "#" || v <= Number(hi)); }
+  return v === Number(c);
+}
+function buildPoe2(csdFiles, filter, noiseEn, noiseKo) {
+  // 앞에 있는 파일이 우선 (서판 문구 파일 → 지도 문구 파일 → 일반 문구 파일)
+  const byId = new Map();
+  for (const f of csdFiles) for (const d of parseCsd(f)) for (const id of d.ids) if (!byId.has(id)) byId.set(id, d);
+  const clean = (s) => norm(s.replace(/\[([^\]|]+)\|([^\]]+)\]/g, "$2").replace(/\[([^\]]+)\]/g, "$1")
+    .replace(/\{\d*(:[^}]*)?\}/g, "#").replace(/\\n/g, " ")
+    .replace(/[+-]?\(?\d+(\.\d+)?(-\d+(\.\d+)?)?\)?/g, "#").replace(/#+/g, "#").replace(/(^| )%/g, "$1#%")); // 글자 속 숫자도 # (예전 자료와 같게)
+  const render = (d, lang, vals) => {
+    const v = (d[lang].find((e) => e.cond.every((c, j) => condOk(c, vals[j] ?? 0))) || null);
+    return v ? v.str.split("\\n").map(clean).filter((s) => s && s !== "ignore") : [];
+  };
+  const mods = readJson("repoe/poe2_mods.json");
   const out = new Map();
-  enRows.forEach((r, i) => {
-    if (!r.lines.length) return;
-    const key = r.lines.join(" / ");
-    if (out.has(key)) return; // 등급만 다른 같은 옵션은 하나로
-    out.set(key, { gt: /suffix/i.test(r.gt) ? "suffix" : "prefix", level: Number(r.level) || 0, en: r.lines, ko: koRows[i].lines });
-  });
-  const arr = [...out.values()];
+  for (const [id, v] of Object.entries(mods)) {
+    if (!filter(v)) continue;
+    const m = { en: [], ko: [] };
+    const used = new Set();
+    for (const s of v.stats) {
+      const d = byId.get(s.id);
+      if (!d || used.has(d)) continue; // 화면에 안 보이는 숨은 수치는 문구가 없어요
+      used.add(d);
+      const vals = d.ids.map((x) => { const st = v.stats.find((y) => y.id === x); return st ? st.max || st.min : 0; });
+      m.en.push(...render(d, "English", vals));
+      m.ko.push(...render(d, "Korean", vals));
+    }
+    if (!m.en.length || m.en.length !== m.ko.length) continue;
+    const key = [...m.en].sort().join(" / ");
+    const level = v.required_level || 0;
+    if (out.has(key)) { if (level < out.get(key).level) out.get(key).level = level; continue; } // 등급만 다른 같은 옵션은 하나로
+    out.set(key, { gt: v.generation_type, level, ...m });
+  }
+  const arr = [...out.values()].sort((x, y) => x.en[0].localeCompare(y.en[0]));
   addKeys(arr, "en", noiseEn);
   addKeys(arr, "ko", noiseKo);
   return arr;
 }
+const PRE_SUF = (v) => ["prefix", "suffix"].includes(v.generation_type);
+// 경로석: 지역(area) 옵션 전부 (게임 데이터에 출현 정보가 비어 있는 옵션도 경로석에 붙어요)
+const isWaystone = (v) => v.domain === "area" && PRE_SUF(v);
+const isTablet = (v) => v.domain === "tablet" && PRE_SUF(v);
+const CSD = (...names) => names.map((n) => "data@statdescriptions@" + n + ".csd");
 
 const data = {
   generated: new Date().toISOString().slice(0, 10),
   poe1: { map: buildPoe1Maps() },
   poe2: {
-    waystone: buildPoe2("Waystones", "WaystonesMods", "경로석Mods", ["Waystone Tier", "Item Rarity", "Monster Pack Size", "Revives Available"], []),
-    tablet: buildPoe2("Tablet", "PrecursorTowersMods", "선도자탑Mods", ["Uses Remaining"], []),
+    waystone: buildPoe2(CSD("map_stat_descriptions", "endgame_map_stat_descriptions", "stat_descriptions"), isWaystone, ["Waystone Tier", "Item Rarity", "Monster Pack Size", "Revives Available"], []),
+    tablet: buildPoe2(CSD("tablet_stat_descriptions", "map_stat_descriptions", "stat_descriptions"), isTablet, ["Uses Remaining"], []),
   },
 };
 for (const [g, pools] of Object.entries(data)) {
@@ -152,5 +201,11 @@ for (const [g, pools] of Object.entries(data)) {
     console.log(`${g} ${name}: 옵션 ${arr.length}개 (조각을 못 찾은 것 ${miss}개)`);
   }
 }
+// 날짜 말고 바뀐 내용이 없으면 파일을 그대로 둬요 (매주 자동 갱신 때 쓸데없는 기록이 생기지 않게)
+const body = (d) => JSON.stringify({ ...d, generated: "" });
+try {
+  const old = JSON.parse(fs.readFileSync(OUT, "utf8").match(/window\.REGEX_DATA = (.*);\s*$/s)[1]);
+  if (body(old) === body(data)) { console.log("바뀐 내용 없음 — 파일을 그대로 둬요"); process.exit(0); }
+} catch { /* 예전 파일이 없거나 모양이 다르면 새로 써요 */ }
 fs.writeFileSync(OUT, "// 자동 생성 파일입니다. scripts/build-regex-data.mjs 를 다시 실행해서 만드세요.\nwindow.REGEX_DATA = " + JSON.stringify(data) + ";\n");
 console.log(`저장: ${path.relative(ROOT, OUT)} (${(fs.statSync(OUT).size / 1024).toFixed(0)} KB)`);

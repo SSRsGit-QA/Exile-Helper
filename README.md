@@ -39,19 +39,32 @@ node scripts/build-layouts.mjs
 
 PoE2는 지도 그림 대신, 단계 오른쪽의 **지도 보기 ↗** 버튼을 누르면 POE2WAY(poe2way.com)의 그 지역 지도 페이지가 새 탭으로 열립니다. POE2WAY 지도는 그 사이트가 직접 그린 작업물이라 가져오지 않고 링크만 겁니다. (지역 이름→지역 코드 목록: `data/maplinks-poe2.js`)
 
+## 게임 데이터 받기 (한글 이름·옵션 문구)
+
+한글 이름과 옵션 문구는 모두 **게임 데이터**에서 가져옵니다.
+
+```
+node scripts/fetch-gamedata.mjs
+```
+
+- RePoE(https://repoe-fork.github.io, 게임 데이터 추출본): PoE1 아이템·젬·고유 아이템 이름(영어·한글), PoE1 지도 옵션과 문구, PoE2 옵션 목록 → `raw/repoe/`
+- GGG 공식 업데이트 서버의 게임 파일: 최신 패치 번호를 패치 서버에 물어본 뒤, [pathofexile-dat](https://github.com/SnosMe/poe-dat-viewer) 도구로 필요한 표(WorldAreas, Words, BaseItemTypes, AlternatePassiveSkills 등)와 PoE2 옵션 문구 파일(`.csd`)만 꺼냅니다 → `raw/gamedata/<게임>/`
+- 지역 이름 확인: `node scripts/check-guide-names.mjs` (액트 가이드 지역 이름이 게임 데이터와 다르면 알려 줌)
+- GitHub에 올린 뒤에는 `.github/workflows/update-gamedata.yml`이 매주 수요일 자동으로 받아 정규식 자료를 갱신합니다.
+
 ## 정규식 데이터 다시 만들기
 
 ```
 node scripts/build-regex-data.mjs
 ```
 
-- PoE1 지도 옵션: RePoE(https://repoe-fork.github.io)의 `mods.min.json`, `stat_translations.min.json`, `Korean/stat_translations.min.json`을 `raw/repoe/`에 `mods.json`, `st_en.json`, `st_ko.json`으로 저장합니다.
-- PoE2 경로석·서판 옵션: poe2db의 `us/Waystones`, `kr/Waystones`, `us/Tablet`, `kr/Tablet` 페이지를 `raw/poe2db/pages/`에 `us_Waystones.html` 같은 이름으로 저장합니다.
+- PoE1 지도 옵션: RePoE의 지도 옵션과 영어·한글 문구 (`raw/repoe/mods.json`, `st_en.json`, `st_ko.json`)
+- PoE2 경로석·서판 옵션: RePoE PoE2 옵션 목록(`raw/repoe/poe2_mods.json`) + 게임의 옵션 문구 파일(영어·한글)
 
 ## 시세 분석 다시 만들기
 
 1. https://poe.ninja/poe1/data 에서 시즌 zip을 받아 `raw/<시즌 이름>/` 폴더에 `<시즌>.currency.csv`, `<시즌>.items.csv`를 풀어 둡니다. (`raw` 폴더는 용량이 커서 저장소에 올리지 않습니다.)
-   한글 이름용으로 poedb.tw 검색 목록(`autocomplete_us.json`, `autocomplete_kr.json`)을 `raw/poedb/`에 둡니다. 주소는 poedb 페이지의 `poedb_header.*.js` 안에 적혀 있습니다.
+   한글 이름은 게임 데이터에서 가져오니 먼저 `node scripts/fetch-gamedata.mjs`를 실행해 둡니다.
 2. 새 시즌을 넣으려면 `scripts/analyze-market.mjs` 맨 위 `LEAGUES` 목록에 이름을 추가합니다.
 3. 아래 명령을 실행하면 `data/market-poe1.js`가 새로 만들어집니다. (몇 분 걸립니다)
 
@@ -68,7 +81,7 @@ node scripts/fetch-poe2-history.mjs
 node scripts/analyze-market-poe2.mjs
 ```
 
-한글 이름용 poe2db 검색 목록은 `raw/poe2db/`에 둡니다 (poe2db는 `autocompletecb_us/kr` 파일을 씁니다).
+한글 이름은 게임 데이터(`raw/gamedata/poe2`)에서 가져옵니다.
 
 ## 현재 교환비 자동 갱신
 
@@ -103,7 +116,7 @@ node scripts/analyze-market-poe2.mjs
 - PoE 2 시세 기록 모으기 시작
 - PoE 2 정식 출시(2026-12-11)에 맞춰 5·6장 액트 가이드 추가
 
-## 액트 가이드 오버레이 (데스크톱 앱, 시험판)
+## 액트 가이드 오버레이 (데스크톱 앱)
 
 게임 위에 반투명하게 떠 있는 작은 창으로 액트 가이드를 보여 줍니다. `overlay` 폴더에 있습니다.
 
@@ -113,14 +126,29 @@ npm.cmd install
 npm.cmd start
 ```
 
-- `node serve.mjs`로 사이트를 켜서 볼 때는 액트 가이드 제목 오른쪽의 **오버레이 띄우기** 버튼으로도 켤 수 있습니다. (인터넷에 공개된 사이트에서는 이 버튼이 나오지 않습니다. 다른 사람에게 나눠 줄 때는 설치 파일 방식으로 바꿔야 합니다.)
-- 지금 단계와 다음 단계 2개, 지금 지역의 레이아웃 그림을 보여 줍니다.
-- 게임 기록 파일(카카오판 `KakaoClient.txt`, 스팀·공식판 `Client.txt`)을 지켜보다가 지역에 들어가면 그 단계로 자동으로 넘어갑니다. (지금은 PoE1만, 앞으로만 넘어감)
-- 단축키: `Alt+Shift+L` 잠금(마우스가 창을 통과) / `Alt+Shift+←·→` 이전·다음 단계 / `Alt+Shift+O` 숨기기·보이기
+- `node serve.mjs`로 사이트를 켜서 볼 때는 액트 가이드 제목 오른쪽의 **오버레이 띄우기** 버튼으로도 켤 수 있습니다. (내 컴퓨터에서만 나오는 버튼)
+- 위: 전체 진행률·장별 진행(장마다 걸린 시간)·전체 시간 / 왼쪽: 지금 장의 단계 목록(길 찾기·팁·틀린 팁 표시·한 줄 메모) / 오른쪽: 맵 레이아웃 그림
+- 게임 기록 파일(카카오판 `KakaoClient.txt`, 스팀·공식판 `Client.txt`)을 지켜보다가 지역에 들어가면 그 단계로 자동으로 넘어가고(앞으로만), 지역 레벨을 내 레벨과 비교한 색으로 보여 줍니다.
+- 단축키: `Alt+Shift+L` 잠금(마우스가 창을 통과) / `Alt+Shift+←·→` 이전·다음 단계 / `Alt+Shift+T` 시간 시작·멈춤 / `Alt+Shift+O` 숨기기·보이기
 - 게임은 "창 모드" 또는 "테두리 없는 창 모드"여야 위에 보입니다.
-- 설정과 진행 위치는 `%APPDATA%\exile-guide-overlay\config.json`에 저장됩니다.
+- 설정과 진행 위치는 `%APPDATA%\exile-guide-overlay\config.json`에 저장됩니다. (설치판과 개발판이 같은 설정을 씁니다)
 - 지역 코드 짝 데이터: `node scripts/build-areas.mjs` (RePoE world_areas 사용)
 - PowerShell에서 `npm`이 막히면 `npm.cmd`를 쓰면 됩니다.
+
+### 설치 파일 만들기 (다른 사람에게 나눠 줄 때)
+
+```
+cd overlay
+npm.cmd run dist
+```
+
+- 결과: `overlay/dist/exile-guide-overlay-setup.exe` (약 120MB, Windows용). 사이트의 **오버레이 받기** 버튼이 이 파일을 줍니다.
+  - 내 컴퓨터(`node serve.mjs`)에서는 이 파일을 바로 내려받고, 공개 사이트에서는 `data/site-config.js`의 `overlayDownload` 주소(GitHub Releases)로 연결합니다. 주소가 비어 있으면 공개 사이트에서는 버튼이 숨겨집니다.
+- 설치판에는 `data/`의 가이드·팁·지역 자료와 `assets/layouts/poe1`, `assets/maps/poe2`가 앱 옆(`resources`)에 같이 들어갑니다. 화면 코드는 개발판과 똑같이 `../data/...`를 읽습니다.
+- **poe2way 지형 그림(`private/`)은 설치판에 들어가지 않습니다.** 설치판에서는 "PoE2 지형 그림은 준비 중이에요"로 나옵니다.
+  - 직접 구한 그림이 생기면 `assets/maps/poe2/`에 넣고 `data/maps-poe2.js`에 적으면, 개발판·설치판 모두 지금과 같은 방식으로 오른쪽 칸에 나옵니다.
+- 코드 서명이 없어서 처음 설치할 때 "Windows의 PC 보호" 창이 뜹니다 (추가 정보 → 실행).
+- 아이콘: `overlay/icon.png`(임시: 바알 오브) → `npm.cmd run icon`으로 `build/icon.ico`를 다시 만듭니다.
 
 ## 무궁한 주얼 계산기 (PoE1, 한글판)
 
@@ -128,11 +156,11 @@ npm.cmd start
 
 - **라이선스: GPL-3.0.** 원본이 GPL-3.0이라 고친 한글판도 같은 조건이고, 소스는 `timeless/` 폴더에 있습니다(원본 LICENSE·THIRD_PARTY_NOTICES 포함). 공개할 때 이 폴더도 같이 공개해야 합니다.
 - 계산 엔진(`calculator.wasm`)은 원작자가 배포한 것(원본 커밋 34f834d와 같은 버전)을 그대로 씁니다.
-- 한글 자료: `node scripts/build-jewel-ko.mjs` → `timeless/static/ko/jewel-ko.json` (RePoE 한글 패시브 트리·효과 문구, poedb 이름 목록)
+- 한글 자료: `node scripts/build-jewel-ko.mjs` → `timeless/static/ko/jewel-ko.json` (RePoE 한글 패시브 트리·효과 문구, 게임 데이터 AlternatePassiveSkills 표)
 - 다시 만들기: `timeless` 폴더에서 `npx pnpm@9.15.9 install` 후 `npx pnpm@9.15.9 build` → 결과가 `jewel/` 폴더에 생깁니다.
 - 사이트를 다른 주소 아래에 올릴 때는 `BASE_PATH` 환경 변수로 주소 앞부분을 바꿔서 만듭니다 (예: `/poe-guide/jewel`).
 - 일부 정복자·패시브 이름은 공식 한글 표기를 확인하지 못해 영어로 둡니다.
-- **새 버전 확인**: `node scripts/check-jewel-update.mjs` — 원본에 새 버전이 나왔는지, 계산 엔진·패시브 트리·화면 코드 중 무엇이 바뀌었는지 알려 줍니다. (지금 쓰는 버전은 `timeless/UPSTREAM.json`) Claude 앱 예약 작업으로 매주 월요일 오전 10시쯤 자동 확인합니다.
+- **새 버전 확인**: `node scripts/check-jewel-update.mjs` — 원본에 새 버전이 나왔는지, 계산 엔진·패시브 트리·화면 코드 중 무엇이 바뀌었는지 알려 줍니다. (지금 쓰는 버전은 `timeless/UPSTREAM.json`) 필요할 때 직접 실행합니다.
 
 ## 내 컴퓨터에서 보기
 
@@ -148,6 +176,10 @@ node serve.mjs
 
 ## 출처
 
-시세 기록은 poe.ninja 공개 데이터를 분석했습니다 (CC BY-SA). 지역·퀘스트 이름과 보상 수치는 poedb.tw · poe2db.tw 한국어 데이터를 참고했습니다 (CC BY-NC-SA 3.0).
+시세 기록은 poe.ninja 공개 데이터를 분석했습니다 (CC BY-SA). 한글 이름과 옵션 문구는 Grinding Gear Games의 게임 데이터(일부는 RePoE 추출본)를 씁니다. 퀘스트 보상 같은 사실 정보는 poedb.tw · poe2db.tw를 참고해 직접 정리했습니다.
+
+## 광고 (지금은 꺼져 있음)
+
+광고는 아직 싣지 않습니다. 켤 때는 `data/ads-config.js` 맨 위 안내대로 광고 단위 ID 입력 → `index.html` 보안 설정에 광고 주소 허용 → `privacy.html`의 광고 항목 수정 순서로 합니다. 광고 자리는 화면 맨 아래 한 곳(`<div class="ad-slot" data-slot="footer">`)입니다.
 
 This product isn't affiliated with or endorsed by Grinding Gear Games in any way.

@@ -37,7 +37,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .top { position: sticky; top: 0; z-index: 10; background: rgba(15, 13, 11, .92); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
 .top-inner { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 58px; }
 .brand { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
-.brand-mark { color: var(--gold); font-size: 14px; }
+.brand-mark { width: 26px; height: 26px; display: block; } /* 대표 아이콘 (임시: 바알 오브) */
 .brand-name { font-family: "Gowun Batang", serif; font-size: 20px; color: var(--gold-2); white-space: nowrap; }
 .switches { display: flex; gap: 8px; align-items: center; }
 .seg { display: flex; background: var(--bg-2); border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
@@ -47,6 +47,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* 메뉴 안의 다른 페이지로 가는 링크 (무궁한 주얼 계산기) */
 .seg-link { padding: 6px 14px; border-radius: 999px; color: var(--muted); font-weight: 700; font-size: 14px; white-space: nowrap; text-decoration: none; }
 .seg-link:hover { color: var(--text); }
+/* 메뉴 탭 아이콘 */
+.seg button, .seg-link { display: inline-flex; align-items: center; gap: 5px; }
+.tab-ico { width: 20px; height: 20px; margin: -3px 0; flex: 0 0 auto; }
+@media (max-width: 560px) { .tab-ico { display: none; } }
 .seg-link[aria-selected="true"] { background: var(--gold); color: #1a1408; }
 @media (max-width: 480px) { .seg-link { padding: 6px 11px; font-size: 13px; } }
 
@@ -59,6 +63,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .ov-launch:hover { color: #1a1408; background: var(--gold-2); border-color: var(--gold-2); }
 .ov-launch:disabled { opacity: .7; cursor: default; }
 .ov-launch-ico { margin-right: 4px; }
+.ov-download { display: inline-flex; align-items: center; gap: 4px; padding: 7px 14px; text-decoration: none; color: var(--gold-2); border-color: var(--gold); font-weight: 700; }
+.ov-download:hover { color: var(--text); border-color: var(--gold-2); }
+.ov-download[hidden] { display: none; }
 .intro p { margin: 0 0 16px; color: var(--muted); max-width: 760px; }
 .overall-label { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
 .overall-label strong { color: var(--text); }
@@ -323,3 +330,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .intro h1 { font-size: 23px; }
   .step { grid-template-columns: 26px minmax(0, 1fr); gap: 10px; padding: 11px 12px; }
 }
+
+/* 개인정보 처리방침 같은 안내 페이지 */
+.legal { max-width: 760px; padding: 32px 16px 64px; line-height: 1.75; }
+.legal h1 { font-size: 26px; margin: 12px 0 4px; }
+.legal h2 { font-size: 17px; margin: 28px 0 6px; color: var(--gold); }
+.legal p { margin: 6px 0; color: #d8cfbe; }
+.legal-date { color: var(--muted) !important; font-size: 13px; }
+
+/* 광고 자리 (지금은 꺼져 있어요 — data/ads-config.js 참고) */
+.ad-slot { margin: 16px auto; text-align: center; min-height: 50px; }

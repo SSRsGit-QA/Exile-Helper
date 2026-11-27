@@ -5,9 +5,69 @@
   "description": "유배자 길잡이 액트 가이드 오버레이",
   "main": "main.js",
   "scripts": {
-    "start": "electron ."
+    "start": "electron .",
+    "icon": "electron build/make-icon.js",
+    "dist": "electron-builder --win nsis"
   },
   "devDependencies": {
-    "electron": "^45.4.1"
+    "electron": "^45.4.1",
+    "electron-builder": "^26.18.0"
+  },
+  "author": "유배자 길잡이",
+  "build": {
+    "appId": "io.github.exile-guide.overlay",
+    "productName": "유배자 길잡이 오버레이",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "overlay.html",
+      "overlay.css",
+      "overlay.js",
+      "icon.png"
+    ],
+    "extraResources": [
+      {
+        "from": "../data",
+        "to": "data",
+        "filter": [
+          "poe1.js",
+          "poe2.js",
+          "tips-poe1.js",
+          "tips-poe2.js",
+          "layouts-poe1.js",
+          "areas-poe1.js",
+          "maplinks-poe2.js",
+          "maps-poe2.js"
+        ]
+      },
+      {
+        "from": "../assets/layouts/poe1",
+        "to": "assets/layouts/poe1"
+      },
+      {
+        "from": "../assets/maps/poe2",
+        "to": "assets/maps/poe2"
+      }
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "유배자 길잡이 오버레이",
+      "artifactName": "exile-guide-overlay-setup.${ext}",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "language": "1042"
+    }
   }
 }

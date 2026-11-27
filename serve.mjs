@@ -33,6 +33,8 @@ function startOverlay() {
   child.unref();
   return { ok: true };
 }
+// 내 컴퓨터에서 만든 설치 파일 (overlay 폴더에서 npm.cmd run dist)
+const INSTALLER = path.join(OVERLAY_DIR, "dist", "exile-guide-overlay-setup.exe");
 // 다른 웹사이트가 몰래 이 주소를 불러 앱을 켜지 못하게: 우리 사이트에서 보낸 요청(출처 확인 + 특별한 머리말)만 받아요
 function fromOurPage(req) {
   return ORIGINS.has(req.headers.origin) && req.headers["x-exile-guide"] === "1";
@@ -48,13 +50,20 @@ http
 
     if (urlPath === "/api/overlay") {
       // GET: 이 기능을 쓸 수 있는지(내 컴퓨터 서버인지) 알려 줘요 / POST: 앱 켜기
-      if (req.method === "GET") return res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" }).end(JSON.stringify({ available: !!electronExe() }));
+      if (req.method === "GET") return res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" }).end(JSON.stringify({ available: !!electronExe(), installer: fs.existsSync(INSTALLER) }));
       if (req.method === "POST" && fromOurPage(req)) {
         const r = startOverlay();
         console.log(r.ok ? "오버레이 앱을 켰어요" : r.message);
         return res.writeHead(r.ok ? 200 : 500, { "Content-Type": "application/json" }).end(JSON.stringify(r));
       }
       return res.writeHead(403).end();
+    }
+
+    if (urlPath === "/download/overlay" && req.method === "GET") {
+      // 오버레이 설치 파일 내려받기 (공개 사이트에서는 GitHub Releases 주소로 바로 가요 — data/site-config.js)
+      if (!fs.existsSync(INSTALLER)) return res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" }).end("설치 파일이 아직 없어요. overlay 폴더에서 npm.cmd run dist 로 만들어 주세요.");
+      res.writeHead(200, { "Content-Type": "application/octet-stream", "Content-Length": fs.statSync(INSTALLER).size, "Content-Disposition": 'attachment; filename="exile-guide-overlay-setup.exe"', "Cache-Control": "no-store" });
+      return fs.createReadStream(INSTALLER).pipe(res);
     }
 
     let file = path.join(ROOT, urlPath.endsWith("/") ? urlPath + "index.html" : urlPath);

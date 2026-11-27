@@ -32,11 +32,20 @@
 
   // ── 맵 그림 ──
   const LAYOUTS = window.LAYOUTS_POE1 || {};
-  const POE2WAY = window.POE2WAY_MAPS || {}; // 개인용(private 폴더). 없으면 빈 표
+  // PoE2 지형 그림은 두 곳에서 찾아요 (둘 다 비어 있으면 "그림 없음")
+  //  ① 공개용: data/maps-poe2.js + assets/maps/poe2/  — 직접 구한 그림을 넣는 자리. 설치 파일에도 들어가요
+  //  ② 개인용: private/poe2way-maps/  — 내 컴퓨터에서만. 설치 파일·공개 사이트에는 안 들어가요
+  const MAPS_POE2 = window.MAPS_POE2 || {};
+  const POE2WAY = window.POE2WAY_MAPS || {};
   function mapsFor(gameId, actId, zone) {
     if (gameId === "poe1") {
       const info = (LAYOUTS[actId] || {})[zone];
       return info ? { files: info.imgs.map((f) => "../assets/layouts/poe1/" + f), cap: `${zone} · 모양 ${info.imgs.length}가지` } : null;
+    }
+    const own = MAPS_POE2[zone];
+    if (own) {
+      const list = [].concat(own.imgs || own);
+      return { files: list.map((f) => "../assets/maps/poe2/" + f), cap: `${zone} · ${own.cap || "지형 예시"}`, svg: list.some((f) => f.endsWith(".svg")) };
     }
     const f = POE2WAY[zone];
     return f ? { files: ["../private/poe2way-maps/" + f], cap: `${zone} · 지형 예시 (POE2WAY)`, svg: true } : null;
@@ -302,8 +311,8 @@
       box.append(imgs, el("div", "ov-map-cap", m.cap));
       maps.append(box);
     });
-    if (!zones.length) maps.append(el("div", "ov-map-none", game === "poe2" && !Object.keys(POE2WAY).length
-      ? "PoE2 지형 그림이 아직 없어요 (scripts/fetch-poe2way-maps.mjs 로 받기)"
+    if (!zones.length) maps.append(el("div", "ov-map-none", game === "poe2" && !Object.keys(POE2WAY).length && !Object.keys(MAPS_POE2).length
+      ? "PoE2 지형 그림은 준비 중이에요"
       : "이 단계엔 맵 그림이 없어요"));
   }
 

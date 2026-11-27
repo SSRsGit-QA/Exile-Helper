@@ -7,7 +7,7 @@ on:
   push:
     branches: [main]
   workflow_run:
-    workflows: ["교환비 갱신"]
+    workflows: ["교환비 갱신", "게임 데이터 갱신"]
     types: [completed]
   workflow_dispatch: {}
 

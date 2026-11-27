@@ -1,0 +1,46 @@
+# 매주 한 번 게임 데이터(영어·한글 이름과 옵션 문구)를 다시 받아 정규식 자료(data/regex-data.js)를 갱신합니다.
+# 패치로 경로석·서판·지도 옵션이 바뀌면 자동으로 반영돼요. 바뀐 게 없으면 아무것도 저장하지 않아요.
+# 저장소를 GitHub에 올리면 그때부터 동작해요. (내 컴퓨터에서는 node scripts/fetch-gamedata.mjs 로 같은 일을 해요)
+#
+# 시세 분석의 한글 이름은 큰 시세 기록 파일이 필요해서 여기서는 다시 만들지 않아요.
+# 새 시즌이 시작될 때 내 컴퓨터에서 analyze-market*.mjs 를 다시 실행하세요.
+name: 게임 데이터 갱신
+
+on:
+  schedule:
+    - cron: "0 1 * * 3" # 매주 수요일 한국 시간 오전 10시 (UTC 1시) — 보통 패치 다음 날
+  workflow_dispatch: {} # GitHub 화면에서 직접 실행 가능
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-gamedata
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 게임 데이터 받기 (RePoE + GGG 업데이트 서버)
+        run: node scripts/fetch-gamedata.mjs
+      - name: 정규식 자료 다시 만들기
+        run: node scripts/build-regex-data.mjs
+      - name: 액트 가이드 지역 이름 확인
+        run: node scripts/check-guide-names.mjs
+      - name: 바뀌었으면 저장
+        run: |
+          if git diff --quiet -- data/regex-data.js; then
+            echo "바뀐 내용 없음"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/regex-data.js
+          git commit -m "게임 데이터 자동 갱신 $(date -u +%Y-%m-%d) (PoE1 $(cat raw/gamedata/poe1/VERSION), PoE2 $(cat raw/gamedata/poe2/VERSION))"
+          git push
