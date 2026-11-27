@@ -59,9 +59,10 @@ for (const league of LEAGUES) {
     save(path.join(dir, "unique", type, "_overview.json"), { ...ov, fetchedAt });
     const picks = ov.lines.filter((l) => (l.listingCount ?? 0) >= MIN_LISTINGS);
     for (const l of picks) {
-      const file = path.join(dir, "unique", type, l.id + ".json");
+      // 보안: poe.ninja 에서 받은 id 를 그대로 파일 경로·주소에 넣지 않아요 (../ 같은 값으로 다른 폴더에 쓰지 못하게)
+      const file = path.join(dir, "unique", type, safe(String(l.id)) + ".json");
       if (fs.existsSync(file)) continue;
-      save(file, { fetchedAt, history: await get(`/poe2/api/economy/stash/current/item/history?${q}&type=${type}&id=${l.id}`) });
+      save(file, { fetchedAt, history: await get(`/poe2/api/economy/stash/current/item/history?${q}&type=${type}&id=${encodeURIComponent(l.id)}`) });
     }
     console.log(`${league} · ${type}: ${picks.length}/${ov.lines.length}개`);
   }

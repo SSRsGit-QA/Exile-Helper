@@ -11,6 +11,8 @@ import { fileURLToPath } from "node:url";
 import { updateLive, LIVE_FILE } from "./scripts/live.mjs";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
+// 보여 줄 수 있는 맨 위 파일·폴더 (scripts/build-site.mjs 의 PUBLIC 과 같은 목록 — 하나를 고치면 다른 쪽도 고쳐요)
+const PUBLIC = new Set(["index.html", "privacy.html", "style.css", "app.js", "regex.js", "data", "assets", "fonts", "jewel"]);
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8", ".png": "image/png", ".jpg": "image/jpeg", ".wasm": "application/wasm", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".txt": "text/plain; charset=utf-8" };
 const PORT = Number(process.env.PORT) || 8081;
 const ORIGINS = new Set([`http://localhost:${PORT}`, `http://127.0.0.1:${PORT}`]);
@@ -69,10 +71,13 @@ http
     let file = path.join(ROOT, urlPath.endsWith("/") ? urlPath + "index.html" : urlPath);
     // "/jewel/tree" 처럼 확장자 없는 주소는 "tree.html" 을 찾아요 (GitHub Pages 와 같은 방식)
     if (!path.extname(file) && !fs.existsSync(file) && fs.existsSync(file + ".html")) file += ".html";
-    // 사이트 폴더 밖, 숨김 폴더(.git 등), 원본 시세 기록(raw), 분석 프로그램(scripts), 오버레이 앱(overlay),
-    // 무궁한 주얼 계산기 원본 코드(timeless — 만든 결과는 jewel 폴더), 개인용 자료(private)는 보여 주지 않아요
+    // 보여 주는 건 GitHub Pages 에 공개되는 것과 같은 파일·폴더뿐이에요 (허용 목록 — scripts/build-site.mjs 의 PUBLIC 과 같게).
+    // 예전엔 "막을 폴더 목록"이었는데, Windows 는 대소문자(/PRIVATE)·끝 점(/raw.)·짧은 이름(PRIVAT~1)을 같은 폴더로 열어서
+    // 우회될 수 있었어요. 그래서 이름이 정확히 같은 공개 항목만 통과시키고, 숨김(.)·스트림(:)·끝 점/공백 이름은 모두 막아요.
     const rel = path.relative(ROOT, file);
-    if (rel.startsWith("..") || path.isAbsolute(rel) || rel.split(path.sep).some((p) => p.startsWith(".")) || /^(raw|scripts|overlay|timeless|private)([\\/]|$)/.test(rel) || rel === "serve.mjs") {
+    const parts = rel.split(path.sep);
+    if (rel.startsWith("..") || path.isAbsolute(rel) || !PUBLIC.has(parts[0])
+      || parts.some((p) => !p || p.startsWith(".") || p.includes(":") || /[. ]$/.test(p))) {
       return res.writeHead(404).end("Not found");
     }
     const headers = { "Content-Type": TYPES[path.extname(file)] || "application/octet-stream" };

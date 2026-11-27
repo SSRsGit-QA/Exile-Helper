@@ -52,10 +52,13 @@ function findLogs() {
 // 파일 끝에서부터 새로 붙는 줄만 읽어요 (예전 기록은 다시 읽지 않아요).
 // 지역에 들어가면 이런 줄이 남아요: ... Generating level 4 area "1_1_3" with seed 12345
 // 채팅 같은 다른 줄은 읽어도 쓰지 않고 버려요.
-const AREA_RE = /Generating level (\d+) area "([^"]+)"/;
+// 보안: 다른 플레이어가 채팅에 같은 문장을 적어도 속지 않게, 줄 맨 앞의 머리말
+//   "2026/11/20 00:32:25 310391468 1186a803 [DEBUG Client 21484] " 바로 뒤에 시스템 문장이 올 때만 인정해요.
+//   (채팅은 [INFO Client n] 뒤에 "#채널:", "@From 이름:", "이름:" 이 붙어서 이 모양이 될 수 없어요)
+const AREA_RE = /^\d{4}\/\d{2}\/\d{2} \d{2}:\d{2}:\d{2} \d+ [0-9a-f]+ \[DEBUG Client \d+\] Generating level (\d+) area "([^"]+)" with seed \d+\s*$/;
 // 내 캐릭터 레벨 업: 한국어판 "○○(직업) 님이 14레벨이 되었습니다." / 영어판 "○○ (Class) is now level 14"
-// 채팅 줄("] #채널: ..." 등)과 헷갈리지 않게 "] : " 로 시작하는 시스템 알림만 봐요. 캐릭터 이름은 쓰지 않아요.
-const LEVEL_RE = /\] : [^:]*?\([^()]+\) (?:님이 (\d+)레벨이 되었습니다|is now level (\d+))/;
+// 위와 같이 머리말 바로 뒤 "] : " 로 시작하는 시스템 알림만 봐요. 캐릭터 이름은 쓰지 않아요.
+const LEVEL_RE = /^\d{4}\/\d{2}\/\d{2} \d{2}:\d{2}:\d{2} \d+ [0-9a-f]+ \[INFO Client \d+\] : [^:[\]]+?\([^()]+\) (?:님이 (\d+)레벨이 되었습니다\.|is now level (\d+))\s*$/;
 const levelOf = (line) => { const m = line.match(LEVEL_RE); return m ? Number(m[1] || m[2]) : null; };
 const lastLevel = {}; // 게임별 마지막으로 본 내 레벨 (오버레이를 켜기 전 기록에서 찾은 값 포함)
 // 켤 때: 기록 파일 끝부분(최대 4MB)에서 마지막 레벨 업 줄을 찾아요

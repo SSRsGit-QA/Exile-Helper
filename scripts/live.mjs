@@ -42,7 +42,11 @@ async function download() {
     const dest = path.join(ASSETS, file);
     if (fs.existsSync(dest)) continue;
     const it = ex.core.items.find((x) => x.id === id);
-    if (it?.image) fs.writeFileSync(dest, await get("https://web.poecdn.com" + it.image, "bin"));
+    // 보안: 받은 그림 경로가 "/..." 모양이고 최종 주소가 web.poecdn.com 일 때만 받아요 ("@다른사이트" 같은 값으로 다른 곳에서 받지 않게)
+    if (typeof it?.image !== "string" || !it.image.startsWith("/") || it.image.startsWith("//")) continue;
+    const imgUrl = new URL(it.image, "https://web.poecdn.com");
+    if (imgUrl.protocol !== "https:" || imgUrl.host !== "web.poecdn.com") continue;
+    fs.writeFileSync(dest, await get(imgUrl.href, "bin"));
   }
 
   const out = {
