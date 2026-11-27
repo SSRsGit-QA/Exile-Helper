@@ -105,7 +105,11 @@ for (const [hash, n] of Object.entries(treeEn)) {
   console.log(`무궁한 주얼 패시브 이름 ${wanted.size}개 중 한글 ${wanted.size - miss.length}개` + (miss.length ? ` (영어로 남는 것 예: ${miss.slice(0, 5).join(", ")})` : ""));
 }
 
+const json = JSON.stringify({ tree, altNames, descriptors: used.map(({ ids, list }) => ({ ids, list: list.map(({ format, ...rest }) => rest) })) });
+// 계산기가 이 문장을 HTML 그대로({@html}) 그리므로, 태그·특수문자가 섞여 들어오면 저장하지 않고 멈춰요
+const bad = json.match(/.{0,30}[<>&].{0,30}/);
+if (bad) throw new Error(`번역 문장에 <, >, & 가 들어 있어 저장하지 않았어요: ${bad[0]}`);
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
-fs.writeFileSync(OUT, JSON.stringify({ tree, altNames, descriptors: used.map(({ ids, list }) => ({ ids, list: list.map(({ format, ...rest }) => rest) })) }));
+fs.writeFileSync(OUT, json);
 console.log(`패시브 ${Object.keys(tree).length}개 (효과 문장 ${lines}줄, 번역 없는 능력치 ${missing}개), 효과 문구 ${used.length}개`);
 console.log(`저장: ${path.relative(ROOT, OUT)} (${(fs.statSync(OUT).size / 1024).toFixed(0)} KB)`);

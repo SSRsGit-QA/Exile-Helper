@@ -226,7 +226,7 @@ export const openQuery = (query: TradeQuery, platform: string, league: string) =
 
   console.log('opening trade', url);
 
-  window.open(url, '_blank');
+  window.open(url, '_blank', 'noopener,noreferrer');
 };
 
 export const openTrade = <T extends SeedRef>(

@@ -6,3 +6,9 @@ timeless/.svelte-kit/
 
 # 개인용(공개 안 함): poe2way 지형 그림 등
 private/
+
+# 비밀 값이 실수로 올라가지 않게
+.env
+*.pem
+*.key
+.claude/settings.local.json

@@ -7,7 +7,7 @@
   "scripts": {
     "start": "electron .",
     "icon": "electron build/make-icon.js",
-    "dist": "electron-builder --win nsis"
+    "dist": "electron-builder --win nsis && node build/write-sha256.js"
   },
   "devDependencies": {
     "electron": "^45.4.1",
