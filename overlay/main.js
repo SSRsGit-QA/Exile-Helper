@@ -10,7 +10,7 @@ app.setPath("userData", path.join(app.getPath("appData"), "exile-guide-overlay")
 
 // ───────── 설정 저장 (C:\Users\<이름>\AppData\Roaming\exile-guide-overlay\config.json) ─────────
 const CONFIG_FILE = () => path.join(app.getPath("userData"), "config.json");
-const DEFAULTS = { opacity: 0.85, locked: false, bounds: null, logPaths: {}, progress: {}, game: "poe1", fontScale: 1, timer: {}, notes: {}, layoutV: 2 };
+const DEFAULTS = { opacity: 0.85, locked: false, bounds: null, logPaths: {}, progress: {}, game: "poe1", fontScale: 1, timer: {}, notes: {}, builds: {}, layoutV: 2 };
 let config = { ...DEFAULTS };
 function loadConfig() {
   try { config = { ...DEFAULTS, ...JSON.parse(fs.readFileSync(CONFIG_FILE(), "utf8")) }; } catch { config = { ...DEFAULTS }; }
@@ -155,7 +155,7 @@ function registerShortcuts() {
 // ───────── 화면(overlay.js)과 주고받기 ─────────
 ipcMain.handle("get-config", () => ({ ...config, levels: { ...lastLevel }, logs: Object.fromEntries(Object.entries(watchers).map(([g, w]) => [g, w.file])) }));
 ipcMain.handle("save", (_e, patch) => {
-  const allowed = ["opacity", "progress", "game", "fontScale", "timer", "notes"]; // 화면에서 바꿀 수 있는 것만
+  const allowed = ["opacity", "progress", "game", "fontScale", "timer", "notes", "builds"]; // 화면에서 바꿀 수 있는 것만
   for (const k of allowed) if (k in patch) config[k] = patch[k];
   saveConfig();
 });

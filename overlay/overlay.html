@@ -12,6 +12,10 @@
     <header class="ov-head">
       <div class="ov-title"><img class="ov-mark" src="icon.png" alt=""> <span id="ov-act"></span></div>
       <div class="ov-btns">
+        <div class="ov-bg" id="ov-bg">
+          <button type="button" class="ov-btn" id="ov-bg-btn" title="빌드별 메모 고르기">BuildGuide ▾</button>
+          <div class="ov-bg-menu" id="ov-bg-menu" hidden></div>
+        </div>
         <label class="ov-opacity" title="투명도">투명도 <input type="range" id="ov-opacity" min="0.3" max="1" step="0.05"></label>
         <div class="ov-seg" id="ov-game">
           <button type="button" data-game="poe1">PoE1</button>
@@ -40,7 +44,13 @@
     </section>
 
     <!-- 가운데: 왼쪽 단계 목록, 오른쪽 맵 레이아웃 -->
-    <section class="ov-body">
+    <section class="ov-body" id="ov-body">
+      <!-- 빌드 메모장: 빌드마다, 장마다 따로 적어 두는 메모 (BuildGuide 에서 빌드를 고르면 보여요) -->
+      <div class="ov-note" id="ov-note" hidden>
+        <div class="ov-note-head"><strong id="ov-note-title"></strong><button type="button" class="ov-link" id="ov-note-close" title="메모장 닫기">닫기</button></div>
+        <textarea id="ov-note-text" maxlength="5000" spellcheck="false" placeholder="이 장에서 필요한 장비·젬·할 일 등을 적어 두세요"></textarea>
+        <div class="ov-note-foot"><span id="ov-note-state"></span><button type="button" class="ov-btn" id="ov-note-save">저장</button></div>
+      </div>
       <div class="ov-left">
         <div class="ov-zone" id="ov-zone"></div>
         <ol class="ov-steps" id="ov-steps"></ol>

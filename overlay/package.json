@@ -1,6 +1,6 @@
 {
   "name": "exile-guide-overlay",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "유배자 도우미 액트 가이드 오버레이",
   "main": "main.js",

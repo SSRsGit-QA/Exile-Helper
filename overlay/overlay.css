@@ -135,3 +135,32 @@ body.locked .ov-memo-show { display: block; }
 .ov-maps.single .ov-map { flex: 1; min-height: 0; }
 .ov-maps.single .ov-map-imgs.n1 { flex: 1; min-height: 0; display: flex; overflow: hidden; }
 .ov-maps.single .ov-map-imgs.n1 img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+
+/* ── BuildGuide: 빌드 고르기 메뉴 + 왼쪽 메모장 ── */
+.ov-bg { position: relative; -webkit-app-region: no-drag; }
+.ov-bg-menu { position: absolute; top: calc(100% + 4px); right: 0; z-index: 30; min-width: 170px; max-height: 260px; overflow-y: auto; display: flex; flex-direction: column; gap: 2px;
+  background: rgba(12, 10, 8, .97); border: 1px solid var(--line); border-radius: 8px; padding: 4px; }
+.ov-bg-menu[hidden] { display: none; }
+.ov-bg-item { text-align: left; border: 0; background: none; color: var(--text); font: inherit; font-size: 12px; padding: 3px 8px; border-radius: 5px; cursor: pointer; }
+.ov-bg-item:hover { background: rgba(214, 168, 90, .16); }
+.ov-bg-item.on { color: var(--gold-2); font-weight: 700; }
+.ov-bg-row { display: flex; align-items: center; border-radius: 5px; }
+.ov-bg-row .ov-bg-item { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ov-bg-del { flex: 0 0 auto; border: 0; background: none; color: var(--muted); font: inherit; font-size: 12px; padding: 0 6px; border-radius: 5px; cursor: pointer; white-space: nowrap; }
+.ov-bg-del:hover { color: var(--red); }
+.ov-bg-row.arm { background: rgba(224, 112, 95, .16); }
+.ov-bg-row.arm .ov-bg-del { color: var(--red); font-size: 11px; font-weight: 700; }
+.ov-bg-item.add { color: var(--gold); border-top: 1px solid var(--line); border-radius: 0 0 5px 5px; margin-top: 2px; }
+.ov-bg-empty { font-size: 11px; color: var(--muted); padding: 2px 8px; }
+.ov-bg-empty:empty { display: none; }
+.ov-bg-name { font: inherit; font-size: 12px; color: var(--text); background: rgba(0, 0, 0, .4); border: 1px solid var(--gold); border-radius: 5px; padding: 3px 6px; margin-top: 2px; user-select: text; }
+.ov-body.with-note { grid-template-columns: minmax(170px, .85fr) minmax(200px, 1fr) minmax(200px, 1.15fr); }
+.ov-note { min-height: 0; display: flex; flex-direction: column; gap: 4px; background: rgba(0, 0, 0, .25); border: 1px solid var(--line); border-radius: 8px; padding: 6px; }
+.ov-note[hidden] { display: none; }
+.ov-note-head { display: flex; justify-content: space-between; align-items: center; gap: 4px; font-size: 11.5px; border-bottom: 1px solid var(--line); padding-bottom: 3px; }
+.ov-note-head strong { color: var(--gold-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ov-note textarea { flex: 1; min-height: 0; resize: none; font: inherit; font-size: 12.5px; line-height: 1.5; color: var(--text); background: rgba(0, 0, 0, .35); border: 1px solid var(--line); border-radius: 6px; padding: 5px 6px; user-select: text; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.ov-note textarea:focus { outline: none; border-color: var(--gold); }
+.ov-note-foot { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+.ov-note-foot span { font-size: 11px; color: var(--red); }
+.ov-note.dirty #ov-note-save { color: #1a1408; background: var(--gold); border-color: var(--gold); font-weight: 700; }

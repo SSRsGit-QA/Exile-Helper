@@ -70,7 +70,7 @@
     p.step = Math.max(0, Math.min(acts[p.act].steps.length - 1, p.step));
     return p;
   };
-  const save = () => window.overlay.save({ progress: cfg.progress, game, opacity: cfg.opacity, timer: cfg.timer, notes: cfg.notes });
+  const save = () => window.overlay.save({ progress: cfg.progress, game, opacity: cfg.opacity, timer: cfg.timer, notes: cfg.notes, builds: cfg.builds });
 
   // ───────── 틀린 팁 표시 · 한 줄 메모 ─────────
   // 단계마다: { z: 지역 이름, bad: {팁 글: true}, memo: "..." } — 팁은 글 자체로 기억해요(순서가 바뀌어도 안 헷갈리게)
@@ -82,6 +82,91 @@
     fn(n);
     if (!Object.keys(n.bad).length && !n.memo) delete cfg.notes[k]; else cfg.notes[k] = n;
     save();
+  }
+
+  // ───────── 빌드 메모장 (BuildGuide) ─────────
+  // 게임마다 따로: cfg.builds[game] = { list: [{ name, memos: {장 id: 글} }], sel: 고른 빌드 이름 | null }
+  // 메모는 지금 보고 있는 장 것이 나와요. "저장"(또는 Ctrl+S)을 눌러야 저장되고,
+  // 저장 전 글은 장을 바꿔도 남아 있어요(앱을 끄면 사라져요).
+  const bs = () => (cfg.builds[game] = cfg.builds[game] || { list: [], sel: null });
+  const selBuild = () => bs().list.find((b) => b.name === bs().sel) || null;
+  const drafts = {}; // "게임:빌드:장 id" → 저장 안 한 글
+  let noteShown = null; // 메모장에 지금 띄운 "게임:빌드:장 id"
+  let noteAct = null;   // 메모장에 지금 띄운 장
+  function renderNote(act) {
+    const b = selBuild();
+    const box = $("ov-note"), ta = $("ov-note-text");
+    $("ov-body").classList.toggle("with-note", !!b);
+    box.hidden = !b;
+    if (!b) { noteShown = null; return; }
+    const key = `${game}:${b.name}:${act.id}`;
+    $("ov-note-title").textContent = `${b.name} · ${act.name}`;
+    if (key !== noteShown) { // 장·빌드가 바뀔 때만 글을 바꿔 넣어요 (적는 중인 글이 지워지지 않게)
+      noteShown = key; noteAct = act;
+      ta.value = key in drafts ? drafts[key] : b.memos[act.id] || "";
+    }
+    const dirty = ta.value !== (b.memos[act.id] || "");
+    $("ov-note-state").textContent = dirty ? "저장 안 됨" : "";
+    box.classList.toggle("dirty", dirty);
+  }
+  function saveNote() {
+    const b = selBuild();
+    if (!b || !noteShown) return;
+    const v = $("ov-note-text").value;
+    if (v) b.memos[noteAct.id] = v; else delete b.memos[noteAct.id];
+    delete drafts[noteShown];
+    save(); renderNote(noteAct);
+  }
+  function renderBuildMenu() {
+    const menu = $("ov-bg-menu");
+    menu.replaceChildren();
+    bs().list.forEach((b) => {
+      const row = el("div", "ov-bg-row");
+      const it = el("button", "ov-bg-item" + (b.name === bs().sel ? " on" : ""), b.name);
+      it.type = "button";
+      it.addEventListener("click", () => { bs().sel = b.name; menu.hidden = true; save(); render(); });
+      // 삭제: 실수로 지우지 않게 3초 안에 두 번 눌러야 해요 (첫 번째는 경고만)
+      const del = el("button", "ov-bg-del", "×");
+      del.type = "button"; del.title = "빌드 삭제 (두 번 누르기)";
+      let armed = null;
+      del.addEventListener("click", () => {
+        if (!armed) {
+          row.classList.add("arm"); del.textContent = "한 번 더 누르면 삭제";
+          armed = setTimeout(() => { armed = null; row.classList.remove("arm"); del.textContent = "×"; }, 3000);
+          return;
+        }
+        clearTimeout(armed);
+        bs().list = bs().list.filter((x) => x !== b);
+        if (bs().sel === b.name) bs().sel = null;
+        for (const k of Object.keys(drafts)) if (k.startsWith(`${game}:${b.name}:`)) delete drafts[k];
+        save(); render(); renderBuildMenu();
+      });
+      row.append(it, del);
+      menu.append(row);
+    });
+    if (!bs().list.length) menu.append(el("div", "ov-bg-empty", "저장된 빌드가 없어요"));
+    // 새 빌드: 누르면 이름 적는 칸으로 바뀌어요 (Enter 저장 · Esc 취소)
+    const add = el("button", "ov-bg-item add", "+ 새 빌드");
+    add.type = "button";
+    add.addEventListener("click", () => {
+      const inp = el("input", "ov-bg-name");
+      inp.type = "text"; inp.maxLength = 40; inp.placeholder = "빌드 이름 입력 후 Enter";
+      const msg = el("div", "ov-bg-empty");
+      inp.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") { renderBuildMenu(); return; }
+        if (e.key !== "Enter") return;
+        const name = inp.value.trim();
+        if (!name) { msg.textContent = "이름을 적어 주세요"; return; }
+        if (bs().list.some((b) => b.name === name)) { msg.textContent = "같은 이름의 빌드가 이미 있어요"; return; }
+        bs().list.push({ name, memos: {} });
+        bs().sel = name;
+        menu.hidden = true;
+        save(); render();
+      });
+      add.replaceWith(inp, msg);
+      inp.focus();
+    });
+    menu.append(add);
   }
 
   // ───────── 시간 재기 ─────────
@@ -236,6 +321,7 @@
     // 한 번 누르기 = 그 단계 펼쳐 보기(진행은 그대로), 두 번 누르기 = 진행 위치를 그 단계로 옮기기
     const va = viewAct != null ? viewAct : p.act;
     const vact = acts[va];
+    renderNote(vact);
     const open = peek != null ? peek : va === p.act ? p.step : -1;
     const list = $("ov-steps");
     list.replaceChildren();
@@ -341,6 +427,7 @@
     cfg.progress = cfg.progress || {};
     cfg.timer = cfg.timer || {};
     cfg.notes = cfg.notes || {};
+    cfg.builds = cfg.builds || {};
     game = GAMES[cfg.game] ? cfg.game : "poe1";
     document.documentElement.style.setProperty("--ov-alpha", cfg.opacity);
     $("ov-opacity").value = cfg.opacity;
@@ -365,6 +452,13 @@
     $("ov-quit").addEventListener("click", () => window.overlay.quit());
     $("ov-opacity").addEventListener("input", (e) => { cfg.opacity = Number(e.target.value); document.documentElement.style.setProperty("--ov-alpha", cfg.opacity); save(); });
     $("ov-t-go").addEventListener("click", timerToggle);
+    // BuildGuide 메뉴 · 메모장
+    $("ov-bg-btn").addEventListener("click", () => { const m = $("ov-bg-menu"); m.hidden = !m.hidden; if (!m.hidden) renderBuildMenu(); });
+    document.addEventListener("mousedown", (e) => { if (!$("ov-bg").contains(e.target)) $("ov-bg-menu").hidden = true; });
+    $("ov-note-text").addEventListener("input", (e) => { if (noteShown) drafts[noteShown] = e.target.value; renderNote(noteAct); });
+    $("ov-note-text").addEventListener("keydown", (e) => { if (e.ctrlKey && e.key === "s") { e.preventDefault(); saveNote(); } });
+    $("ov-note-save").addEventListener("click", saveNote);
+    $("ov-note-close").addEventListener("click", () => { bs().sel = null; save(); render(); });
     // 초기화는 실수로 누르지 않게 3초 안에 두 번 눌러야 해요
     let armed = null;
     $("ov-t-reset").addEventListener("click", (e) => {
