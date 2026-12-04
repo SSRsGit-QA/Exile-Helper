@@ -1,2 +1,2 @@
 // 자동 생성 파일입니다. scripts/fetch-live.mjs 를 다시 실행해서 만드세요.
-window.LIVE_POE1 = {"league":"Covens","updated":"2026-12-03T02:05:48.608Z","divineInChaos":172.1,"change7d":1.17};
+window.LIVE_POE1 = {"league":"Covens","updated":"2026-12-04T02:04:04.321Z","divineInChaos":176.7,"change7d":17.4};
